@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, execute, lessons, tutor
+from . import __version__, execute, lessons, notebook, review, tutor
 from .lifecycle import Lifecycle
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -95,9 +95,24 @@ def run(d: dict) -> dict:
     res = execute.run_code(code, check, str(d.get("stdin", "")), timeout=timeout)
     if lesson_id:
         update_progress({"code": {lesson_id: code}, "last": lesson_id})
+    slip = res["error"]["type"] if res.get("error") else (
+        "CheckFailed" if res.get("check") and not res["check"].get("passed") else None)
+    if slip:
+        with _plock:
+            p = load_progress()
+            review.record(p, slip, lesson_id)
+            save_progress(p)
     if check and res.get("check", {}) and res["check"].get("passed"):
         res["progress"] = mark_done(lesson_id)
     return res
+
+
+def review_answer(d: dict) -> dict:
+    with _plock:
+        p = load_progress()
+        st = review.answer(p, str(d.get("id", "")), bool(d.get("correct")))
+        save_progress(p)
+    return st
 
 
 def state() -> dict:
@@ -144,6 +159,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _download(self, fn, ctype: str):
+        try:
+            name, data = fn()
+        except (ValueError, FileNotFoundError) as e:
+            return self._json({"error": str(e)}, 400)
+        from urllib.parse import quote
+        self._send(200, data, ctype, {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
+
     def _json(self, obj, code=200):
         self._send(code, json.dumps(obj, default=str).encode())
 
@@ -184,6 +207,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: {"chapters": lessons.public_course(), "reference": lessons.reference()})
         if u.path == "/api/progress":
             return self._guard(load_progress)
+        if u.path == "/api/review":
+            return self._guard(lambda: review.due(load_progress()))
+        if u.path == "/api/export/notebook":
+            return self._download(lambda: notebook.lesson_notebook(q.get("lesson", ""), load_progress()["code"].get(q.get("lesson", ""))),
+                                  "application/x-ipynb+json")
+        if u.path == "/api/export/notebooks":
+            return self._download(lambda: notebook.all_notebooks(load_progress()), "application/zip")
         if u.path == "/api/files":
             return self._guard(lambda: {"files": execute.list_files(), "folder": str(execute.WORKSPACE)})
         if u.path == "/api/file":
@@ -212,6 +242,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: (execute.kill_all(), {"ok": True})[1])
         if u.path == "/api/progress":
             return self._guard(lambda: update_progress(js()))
+        if u.path == "/api/review/answer":
+            return self._guard(lambda: review_answer(js()))
         if u.path == "/api/files/upload":
             return self._guard(lambda: save_upload(q.get("name", ""), body))
         if u.path == "/api/files/restore":

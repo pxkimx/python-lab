@@ -1612,3 +1612,231 @@ if kept:
 - Each read is a `(id, seq, qual)` tuple, so `filter_reads` is a single list comprehension, and the original order is kept for free.
 - `write_fastq` produces a valid file that any aligner (bowtie2, BWA, STAR) would accept.
 - On real data, the same functions work on millions of reads. For gzipped files, swap `open(path)` for `gzip.open(path, "rt")`.
+
+=== lesson proj_byod
+title: Bring your own data: a reader for real instrument exports
+minutes: 30
+--- text
+Every project so far used tidy example files. Real instrument exports are not tidy. Open `instrument_export.txt` in the Playground's Files list: a plate reader wrote it, and it has everything that breaks a naive `csv` reader —
+
+- a **preamble** of instrument and protocol lines before the real header
+- **semicolons** instead of commas (common on computers set to European formats)
+- **decimal commas**: `0,066` means 0.066
+- a saturated well written as `OVER`, an empty cell, and a stray `;` at the end of each row
+- a **footer** after the data
+
+In this project you build a small, reusable reader that copes with all of that, and summarises any column by any group. The same functions then work on **your own** plate-reader, qPCR or flow export: drop the file into the Playground's Files area and change one line.
+
+The plan, one function at a time:
+
+| Function | Job |
+|---|---|
+| `find_header(lines, required)` | index of the first line that mentions every required column name |
+| `sniff_delimiter(line)` | `","`, `";"` or `"\t"` — whichever the header line uses most |
+| `to_number(text)` | `"0,066"` → `0.066`; `"OVER"`, `""`, `"n/a"` → `None` |
+| `load_export(path, required)` | list of dicts, one per data row, keys **lower-case and stripped**, numbers converted where possible |
+| `summarize(rows, group, value)` | `{group: (n, mean, sd)}`, skipping missing values |
+
+> **In the lab:** this is how most of the tools in your Toolbox start — not with clever science, but with a reader that survives whatever the instrument wrote.
+--- example
+with open("instrument_export.txt") as f:
+    for number, line in enumerate(f, start=1):
+        print(f"{number:>2} | {line.rstrip()}")
+        if number == 10:
+            break
+--- task
+Fill in the five functions in the starter (each docstring says exactly what to return), then:
+
+1. Load `instrument_export.txt` with `required=("sample", "abs")` and store the rows in `rows`.
+2. Summarise absorbance by sample into `summary` (`group="sample"`, `value="abs 595"`).
+3. Print one line per sample: name, n, mean and SD.
+
+The check also runs your functions on a **tab-separated qPCR-style export it writes itself** and on the tidy `qpcr.csv`, so make them general rather than tuned to this one file.
+
+**Then make it yours:** put one of your own exports in the workspace (Playground → drop it on Files), set `FILE`, `REQUIRED`, `GROUP` and `VALUE` at the bottom, and press Run.
+--- starter
+import statistics
+
+
+def find_header(lines, required):
+    """Index of the first line that contains every word in `required` (case-insensitive). ValueError if none."""
+
+
+def sniff_delimiter(line):
+    """Return ",", ";" or "\t", whichever occurs most often in `line`."""
+
+
+def to_number(text):
+    """Text from an export -> float, or None if it isn't a number.
+    Strip spaces; a decimal comma counts as a point ("0,066" -> 0.066). "", "OVER", "n/a" -> None."""
+
+
+def load_export(path, required):
+    """Rows of an instrument export as a list of dicts.
+    Find the header with find_header, split with sniff_delimiter, keys lower-case and stripped (skip empty
+    column names), values converted with to_number when that works, otherwise the stripped text.
+    Data ends at the first empty line (or the end of the file)."""
+
+
+def summarize(rows, group, value):
+    """{group value: (n, mean, sd)} over rows whose `value` is a number. sd = statistics.stdev, or 0.0 if n == 1."""
+
+
+rows = None
+summary = None
+
+# --- Your own data: change these and press Run --------------------------------------------
+FILE = "instrument_export.txt"
+REQUIRED = ("sample", "abs")
+GROUP, VALUE = "sample", "abs 595"
+--- check
+import os, statistics
+for fn in ("find_header", "sniff_delimiter", "to_number", "load_export", "summarize"):
+    if not callable(ns.get(fn)):
+        fail(f"Define the function {fn}.")
+fh, sd, tn, le, sm = (ns[f] for f in ("find_header", "sniff_delimiter", "to_number", "load_export", "summarize"))
+# to_number
+cases = {"0,066": 0.066, " 1.25 ": 1.25, "12": 12.0, "1.2e-1": 0.12, "": None, "OVER": None, "n/a": None, "  ": None}
+for txt, want in cases.items():
+    try:
+        got = tn(txt)
+    except Exception as e:
+        fail(f"to_number({txt!r}) raised {type(e).__name__}. It should return None for anything that isn't a number (use try/except ValueError).")
+    if want is None and got is not None:
+        fail(f"to_number({txt!r}) should be None, got {got!r}.")
+    if want is not None and (not isinstance(got, float) or abs(got - want) > 1e-9):
+        fail(f"to_number({txt!r}) should be {want}, got {got!r}." + (" Replace a decimal comma with a point first." if "," in txt else ""))
+# sniff_delimiter
+for line, want in (("Well;Sample;Abs", ";"), ("a,b,c", ","), ("Well\tSample\tCt", "\t"), ("Sample Name,Ct;x", ",")):
+    if sd(line) != want:
+        fail(f"sniff_delimiter({line!r}) should be {want!r}, got {sd(line)!r}. Count each candidate with line.count().")
+# find_header
+lines = ["Run info", "Operator;Paul", "", "Well;Sample Name;CT", "A1;x;20"]
+if fh(lines, ("sample", "ct")) != 3:
+    fail("find_header(lines, ('sample', 'ct')) should find the line 'Well;Sample Name;CT' (index 3): compare in lower case.")
+try:
+    fh(["a", "b"], ("sample",))
+    fail("find_header should raise ValueError when no line has the required words.")
+except ValueError:
+    pass
+# load_export on the plate-reader file
+rws = le("instrument_export.txt", ("sample", "abs"))
+if not isinstance(rws, list) or not rws or not isinstance(rws[0], dict):
+    fail("load_export should return a list of dicts, one per data row.")
+if len(rws) != 24:
+    fail(f"instrument_export.txt has 24 data rows; you returned {len(rws)}. Start after the header and stop at the first empty line.")
+keys = set(rws[0])
+if keys != {"well", "sample", "replicate", "abs 595"}:
+    fail(f"Row keys should be lower-case, stripped, without the empty trailing column: well, sample, replicate, abs 595. Yours: {sorted(keys)}.")
+if rws[0]["abs 595"] != 0.066 or rws[0]["sample"] != "std_0":
+    fail("The first row should be sample 'std_0' with abs 595 = 0.066 (a float, decimal comma converted).")
+# a tab-separated qPCR-style export written by the check
+tmp = "_check_qpcr_export.txt"
+with open(tmp, "w") as f:
+    f.write("Experiment\tdemo run\nInstrument\tExample Cycler\n\nWell\tSample Name\tTarget Name\tCT\n"
+            "A1\tctrl\tGAPDH\t18,2\nA2\tctrl\tGAPDH\t18,4\nA3\tko\tGAPDH\tUndetermined\nA4\tko\tGAPDH\t19,0\nA5\tko\tGAPDH\t19,4\n\nAnalysis\tdone\n")
+try:
+    q = le(tmp, ("sample", "ct"))
+finally:
+    os.remove(tmp)
+if len(q) != 5 or "sample name" not in q[0] or q[0]["ct"] != 18.2 or isinstance(q[2]["ct"], float):
+    fail("On a tab-separated qPCR export (header 'Well\\tSample Name\\tTarget Name\\tCT', decimal commas, 'Undetermined') load_export should give 5 rows with a 'sample name' key and 'ct' as a float where it is a number.")
+s2 = sm(q, "sample name", "ct")
+if set(s2) != {"ctrl", "ko"} or s2["ko"][0] != 2 or abs(s2["ctrl"][1] - 18.3) > 1e-9 or abs(s2["ko"][2] - statistics.stdev([19.0, 19.4])) > 1e-9:
+    fail(f"summarize on that qPCR export should give ctrl (2, 18.3, sd) and ko (2, 19.2, sd), skipping None. You gave {s2}.")
+one = sm([{"g": "a", "v": 1.0}], "g", "v")
+if one.get("a") != (1, 1.0, 0.0):
+    fail("With one value, summarize should give (1, mean, 0.0) — statistics.stdev needs at least two.")
+# the tidy qpcr.csv
+tidy = le("qpcr.csv", ("sample", "ct"))
+if len(tidy) != 90:
+    fail(f"On the tidy qpcr.csv (comma-separated, no preamble) load_export should return 90 rows; you returned {len(tidy)}.")
+# the learner's own results
+if ns.get("rows") is None or len(ns["rows"]) != 24:
+    fail("Store the rows of instrument_export.txt in rows.")
+summ = ns.get("summary")
+if not isinstance(summ, dict) or len(summ) != 8:
+    fail("summary should have one entry per sample (8).")
+if summ["std_1000"][0] != 2 or summ["lysate_ko"][0] != 2:
+    fail("std_1000 and lysate_ko each have one missing value (OVER and an empty cell): n should be 2 for both.")
+if "lysate_drug" not in out:
+    fail("Print one line per sample.")
+ok("Your reader survives preambles, semicolons, tabs, decimal commas and OVER. Now drop in a file from your own instrument and change FILE — that's a real tool.")
+--- hint
+`to_number`: `text = text.strip().replace(",", ".")`, then `try: return float(text)` / `except ValueError: return None`. An empty string also raises ValueError.
+--- hint
+`load_export`: read with `f.read().splitlines()`, `h = find_header(lines, required)`, `d = sniff_delimiter(lines[h])`, keys from `lines[h].split(d)`. Loop from `h + 1`, `break` on an empty line, `zip` keys with the cells, and skip keys that are `""`.
+--- hint
+`summarize`: collect numbers per group in a dict of lists (only `isinstance(v, float)`), then `n = len(vals)`, `statistics.mean(vals)`, and `statistics.stdev(vals) if n > 1 else 0.0`.
+--- solution
+import statistics
+
+
+def find_header(lines, required):
+    """Index of the first line that contains every word in `required` (case-insensitive). ValueError if none."""
+    for i, line in enumerate(lines):
+        low = line.lower()
+        if all(word.lower() in low for word in required):
+            return i
+    raise ValueError(f"No header line mentions all of {required}")
+
+
+def sniff_delimiter(line):
+    """Return ",", ";" or "\t", whichever occurs most often in `line`."""
+    return max([",", ";", "\t"], key=line.count)
+
+
+def to_number(text):
+    """Text from an export -> float, or None if it isn't a number."""
+    text = text.strip().replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def load_export(path, required):
+    """Rows of an instrument export as a list of dicts."""
+    with open(path) as f:
+        lines = f.read().splitlines()
+    h = find_header(lines, required)
+    delim = sniff_delimiter(lines[h])
+    keys = [k.strip().lower() for k in lines[h].split(delim)]
+    rows = []
+    for line in lines[h + 1:]:
+        if not line.strip():
+            break
+        row = {}
+        for key, cell in zip(keys, line.split(delim)):
+            if key:
+                num = to_number(cell)
+                row[key] = num if num is not None else cell.strip()
+        rows.append(row)
+    return rows
+
+
+def summarize(rows, group, value):
+    """{group value: (n, mean, sd)} over rows whose `value` is a number."""
+    groups = {}
+    for row in rows:
+        v = row.get(value)
+        if isinstance(v, float):
+            groups.setdefault(row[group], []).append(v)
+    out = {}
+    for g, vals in groups.items():
+        n = len(vals)
+        out[g] = (n, statistics.mean(vals), statistics.stdev(vals) if n > 1 else 0.0)
+    return out
+
+
+# --- Your own data: change these and press Run --------------------------------------------
+FILE = "instrument_export.txt"
+REQUIRED = ("sample", "abs")
+GROUP, VALUE = "sample", "abs 595"
+
+rows = load_export(FILE, REQUIRED)
+summary = summarize(rows, GROUP, VALUE)
+for name, (n, mean, sd) in summary.items():
+    print(f"{name:<14} n={n}  mean={mean:.3f}  sd={sd:.3f}")
+--- explain
+Two ideas make the reader general. First, it **finds** the header by the column names you need instead of assuming it is line 1, so preambles of any length are fine. Second, `to_number` turns everything it can into a float and everything else into `None`, so `summarize` simply skips what isn't a number — `OVER`, `Undetermined` and empty cells all drop out the same way. The one place to be careful is cells that are text on purpose (sample names): `load_export` keeps anything that isn't a number as text, and `summarize` only uses floats.

@@ -13,14 +13,20 @@ Double-click **Python Lab.app** (a copy is in `~/Desktop/Toolbox`). The first st
 private Python environment in `~/Library/Application Support/Python Lab/venv` (needs internet
 once, about a minute). Closing the window quits the program.
 
-- **Learn**: the course map. Twelve chapters plus seven projects, from `print()` through Biopython and NCBI to classes, command-line tools,
+- **Learn**: the course map. Twelve chapters plus eight projects, from `print()` through Biopython and NCBI to classes, command-line tools,
   testing and how a local web tool like the ones in the Toolbox works.
 - **Lesson**: the explanation and a runnable example on the left; an editor on the right.
   **Run** (⌘↵) shows the output, your variables and any plots; **Check** (⇧⌘↵) tests your
   solution. Errors highlight the line and explain in plain words. Hints, the solution and a
-  walk-through are there when you need them.
+  walk-through are there when you need them. **⤓ Notebook** downloads the lesson and your code
+  as a Jupyter notebook; on the course map, **Export my solutions** zips every solved lesson
+  (one notebook per chapter) with the data files.
 - **Projects**: bigger capstones (ORF finder, primer checker, restriction digest, qPCR report,
-  growth-curve analyzer, codon usage with alternative genetic codes, FASTQ filter).
+  growth-curve analyzer, codon usage with alternative genetic codes, FASTQ filter) and a
+  *bring your own data* reader for messy instrument exports that you then point at your own file.
+- **Review**: spaced repetition built from your own mistakes. Every error and failed check is
+  noted; matching questions from `content/quiz.json` come back after 1, 2, 5, 12 and 30 days as you
+  get them right, and back to the start when you don't.
 - **Playground**: free coding, with snippets, an Input box for `input()`, and the workspace
   folder of example data files. Drop your own files in to analyse them.
 - **Cheat sheet**: one page of everyday Python; *Try it* opens a snippet in the Playground.
@@ -45,6 +51,8 @@ pythonlab/server.py       # local server (standard library), JSON API, quit-when
 pythonlab/runner.py       # runs learner code in its own process; captures output, variables, figures, checks
 pythonlab/execute.py      # starts the runner with a time limit; the workspace
 pythonlab/lessons.py      # parses the chapter files (format documented at the top)
+pythonlab/review.py       # mistakes -> spaced review (Leitner boxes); bank in content/quiz.json
+pythonlab/notebook.py     # Jupyter notebook export
 pythonlab/content/*.txt   # the course: one file per chapter; reference.md is the cheat sheet
 pythonlab/data/           # example data files copied into the workspace
 pythonlab/tutor.py        # optional Claude Code tutor
@@ -54,7 +62,8 @@ macos/build_app.sh        # builds "Python Lab.app" (code is copied into the app
 
 Tests: `venv/bin/python -m unittest discover tests`, and
 `venv/bin/python tests/validate_course.py` checks that every lesson's solution passes its check,
-every starter does not, and every example runs. Rebuild the app after changing anything.
+every starter does not, and every example runs; `tests/validate_quiz.py` checks the review
+questions and proves every "what happens?" answer by running its code. Rebuild the app after changing anything.
 
 ## Publishing a new download
 

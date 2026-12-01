@@ -19,6 +19,7 @@
       <button data-p="learn" class="on">Learn</button>
       <button data-p="lesson" id="tabLesson" disabled>Lesson</button>
       <button data-p="projects">Projects</button>
+      <button data-p="review" id="tabReview">Review <span class="badge" id="reviewBadge"></span></button>
       <button data-p="playground">Playground</button>
       <button data-p="cheats">Cheat sheet</button>
     </nav>
@@ -49,6 +50,7 @@
     </div>
   </div>
   <div class="stats-row" id="statsRow"></div>
+  <div class="row" style="margin-top:12px"><a class="btn sm" id="exportAll" href="/api/export/notebooks" download title="Your solved lessons as Jupyter notebooks, one per chapter, with the data files">⤓ Export my solutions as notebooks</a></div>
   <h2 class="sec">The course</h2>
   <div class="chapters" id="chapters"></div>
   <h2 class="sec">How it works</h2>
@@ -96,6 +98,7 @@
           <span class="ed-file"><i class="dot"></i><span id="edName">lesson.py</span></span>
           <span class="spacer"></span>
           <button class="btn sm ghost" id="resetBtn" title="Start again from the starter code">Reset</button>
+          <a class="btn sm ghost" id="nbBtn" href="#" download title="Download this lesson and your code as a Jupyter notebook">⤓ Notebook</a>
           <button class="btn sm" id="tutorBtn" title="Ask the tutor about your code">✦ Ask tutor</button>
           <button class="btn sm" id="runBtn" title="Run (⌘↵)">▶ Run</button>
           <button class="btn sm primary" id="checkBtn" title="Check (⇧⌘↵)">✓ Check</button>
@@ -161,6 +164,17 @@
 </section>
 
 <!-- ================= CHEAT SHEET ================= -->
+<!-- ================= REVIEW ================= -->
+<section class="page" id="p-review">
+  <div class="kicker">Spaced review</div>
+  <h1>Review your weak spots</h1>
+  <p class="lede">Short questions picked from the mistakes you actually make: every error and failed check is noted, and the matching questions come back until you get them right — then less and less often.</p>
+  <div class="review-grid">
+    <div class="card quiz" id="quiz"></div>
+    <aside class="card review-side" id="reviewSide"></aside>
+  </div>
+</section>
+
 <section class="page" id="p-cheats">
   <div class="kicker">Reference</div>
   <h1>Cheat sheet</h1>

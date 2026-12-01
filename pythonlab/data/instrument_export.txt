@@ -1,0 +1,33 @@
+Plate reader export (synthetic example for Python Lab)
+Instrument;Example Reader 3000;Serial;XX-0000
+Protocol;Bradford 595 nm
+Date;01.12.2026;Time;10:42
+
+Well;Sample;Replicate;Abs 595;
+A1;std_0;1;0,066;
+A2;std_0;2;0,066;
+A3;std_0;3;0,088;
+A4;std_125;1;0,171;
+A5;std_125;2;0,197;
+A6;std_125;3;0,172;
+A7;std_250;1;0,331;
+A8;std_250;2;0,320;
+A9;std_250;3;0,334;
+A10;std_500;1;0,549;
+A11;std_500;2;0,560;
+A12;std_500;3;0,552;
+B1;std_1000;1;1,021;
+B2;std_1000;2;1,032;
+B3;std_1000;3;OVER;
+B4;lysate_ctrl;1;0,475;
+B5;lysate_ctrl;2;0,487;
+B6;lysate_ctrl;3;0,480;
+B7;lysate_drug;1;0,655;
+B8;lysate_drug;2;0,686;
+B9;lysate_drug;3;0,660;
+B10;lysate_ko;1;0,244;
+B11;lysate_ko;2;;
+B12;lysate_ko;3;0,245;
+
+End of results
+Gain;Optimal;Flashes;25

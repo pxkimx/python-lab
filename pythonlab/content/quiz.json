@@ -1,0 +1,2028 @@
+[
+ {
+  "id": "q_name_capital",
+  "tags": [
+   "NameError",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "What happens when this runs?",
+  "code": "primer = \"GCTGAGTACA\"\nprint(len(Primer))",
+  "choices": [
+   "It prints `10`",
+   "`NameError`",
+   "`TypeError`",
+   "It prints `0`"
+  ],
+  "answer": 1,
+  "explain": "Python names are case-sensitive, so `Primer` and `primer` are two different names, and only `primer` exists. The habit: copy a variable's name from where you created it instead of retyping it, and read the name in the error message letter by letter.",
+  "verify": {
+   "error": "NameError"
+  }
+ },
+ {
+  "id": "q_name_unquoted_base",
+  "tags": [
+   "NameError",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "You want `base` to hold the letter A. What happens?",
+  "code": "base = A\nprint(base)",
+  "choices": [
+   "It prints nothing",
+   "It prints `A`",
+   "`NameError`",
+   "`SyntaxError`"
+  ],
+  "answer": 2,
+  "explain": "Without quotes, Python reads `A` as the name of a variable, and no variable called `A` exists yet. Text values, including single bases and whole sequences, always go in quotes: `base = \"A\"`.",
+  "verify": {
+   "error": "NameError"
+  }
+ },
+ {
+  "id": "q_name_local_gc",
+  "tags": [
+   "NameError",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What does the last line do?",
+  "code": "def gc_content(seq):\n    gc = (seq.count(\"G\") + seq.count(\"C\")) / len(seq)\n    return gc\n\ngc_content(\"GGCA\")\nprint(gc)",
+  "choices": [
+   "It prints `None`",
+   "`UnboundLocalError`",
+   "It prints `0.75`",
+   "`NameError`"
+  ],
+  "answer": 3,
+  "explain": "`gc` lives only inside the function; once the function finishes, that name is gone. The returned value is thrown away because nothing catches it. The habit: store what a function returns, e.g. `gc = gc_content(\"GGCA\")`.",
+  "verify": {
+   "error": "NameError"
+  }
+ },
+ {
+  "id": "q_syntax_for_colon",
+  "tags": [
+   "SyntaxError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens when this runs?",
+  "code": "for base in \"ATG\"\n    print(base)",
+  "choices": [
+   "`SyntaxError`",
+   "`IndentationError`",
+   "It prints `ATG` once",
+   "It prints A, T and G on three lines"
+  ],
+  "answer": 0,
+  "explain": "Every `for`, `if`, `while` and `def` line must end with a colon `:`. Without it Python cannot even start, so nothing is printed. The habit: when you type a block header, type the colon straight away.",
+  "verify": {
+   "error": "SyntaxError"
+  }
+ },
+ {
+  "id": "q_syntax_if_equals",
+  "tags": [
+   "SyntaxError",
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "ct = 35.0\nif ct = 35.0:\n    print(\"at the cut-off\")",
+  "choices": [
+   "It prints `at the cut-off`",
+   "`SyntaxError`",
+   "Nothing is printed",
+   "`TypeError`"
+  ],
+  "answer": 1,
+  "explain": "A single `=` stores a value; comparing needs `==`. Python refuses `=` inside an `if` and reports a `SyntaxError` (it even suggests `==`). The habit: read `==` as *is equal to* and `=` as *becomes*.",
+  "verify": {
+   "error": "SyntaxError"
+  }
+ },
+ {
+  "id": "q_syntax_open_quote",
+  "tags": [
+   "SyntaxError",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "primer = \"GCTGAGTACA\nprint(primer)",
+  "choices": [
+   "It prints `\"GCTGAGTACA`",
+   "It prints `GCTGAGTACA`",
+   "`SyntaxError`",
+   "`NameError`"
+  ],
+  "answer": 2,
+  "explain": "The text starts with a quote but never ends with one, so Python cannot tell where the string stops. The habit: type both quotes first, then fill in the sequence between them; the editor's colouring also shows a runaway string.",
+  "verify": {
+   "error": "SyntaxError"
+  }
+ },
+ {
+  "id": "q_indent_for_body",
+  "tags": [
+   "IndentationError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "for ct in [18.1, 22.5]:\nprint(ct)",
+  "choices": [
+   "It prints only `22.5`",
+   "`SyntaxError`",
+   "It prints both Ct values",
+   "`IndentationError`"
+  ],
+  "answer": 3,
+  "explain": "A line ending in `:` must be followed by an indented block. Python sees nothing indented after the `for` and stops. The habit: indent the body of every loop, `if` and function by four spaces (the editor does it when you press Enter after a colon).",
+  "verify": {
+   "error": "IndentationError"
+  }
+ },
+ {
+  "id": "q_indent_unexpected",
+  "tags": [
+   "IndentationError",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "od = 0.45\n    print(od)",
+  "choices": [
+   "`IndentationError`",
+   "It prints `od`",
+   "`NameError`",
+   "It prints `0.45`"
+  ],
+  "answer": 0,
+  "explain": "Indentation means something in Python: it marks the body of a block. A line indented for no reason gives *unexpected indent*. The habit: top-level lines start at the left edge; only indent after a line ending in `:`.",
+  "verify": {
+   "error": "IndentationError"
+  }
+ },
+ {
+  "id": "q_indent_def",
+  "tags": [
+   "IndentationError",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "def g_count(seq):\nreturn seq.count(\"G\")\n\nprint(g_count(\"GGCA\"))",
+  "choices": [
+   "It prints `2`",
+   "`IndentationError`",
+   "It prints `None`",
+   "`NameError`"
+  ],
+  "answer": 1,
+  "explain": "The body of a function must be indented under the `def` line. Here `return` sits at the left edge, so Python reports an `IndentationError` before running anything. Indent every line that belongs to the function by four spaces.",
+  "verify": {
+   "error": "IndentationError"
+  }
+ },
+ {
+  "id": "q_indent_return_in_loop",
+  "tags": [
+   "CheckFailed",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "def total_reads(counts):\n    total = 0\n    for c in counts:\n        total += c\n        return total\n\nprint(total_reads([120, 80, 50]))",
+  "choices": [
+   "`None`",
+   "`250`",
+   "`120`",
+   "`50`"
+  ],
+  "answer": 2,
+  "explain": "`return` is indented inside the loop, so the function returns during the very first pass, after adding only 120. No error appears, just a wrong answer. The habit: put `return` at the function's indentation level, after the loop has finished.",
+  "verify": {
+   "output": "120"
+  }
+ },
+ {
+  "id": "q_type_str_plus_num",
+  "tags": [
+   "TypeError",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "ct = \"22.5\"\nprint(ct + 1)",
+  "choices": [
+   "`TypeError`",
+   "`ValueError`",
+   "It prints `23.5`",
+   "It prints `22.51`"
+  ],
+  "answer": 0,
+  "explain": "The quotes make `ct` text, and Python will not add a number to text. Convert first with `float(ct) + 1`. The habit: when a value came from a file or a form, check it with `type()` before doing maths.",
+  "verify": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "id": "q_type_len_int",
+  "tags": [
+   "TypeError",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "reads = 4012\nprint(len(reads))",
+  "choices": [
+   "It prints `4012`",
+   "`TypeError`",
+   "It prints `1`",
+   "It prints `4`"
+  ],
+  "answer": 1,
+  "explain": "`len()` measures things that contain items, like strings, lists and dictionaries. A plain number has no length, so Python raises `TypeError`. If you want the number of digits you would need `len(str(reads))`, but usually the number itself is what you want.",
+  "verify": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "id": "q_type_str_assign",
+  "tags": [
+   "TypeError",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "You want to mutate the first base to G. What happens?",
+  "code": "dna = \"ATGCC\"\ndna[0] = \"G\"\nprint(dna)",
+  "choices": [
+   "It prints `GTGCC`",
+   "`TypeError`",
+   "`IndexError`",
+   "It prints `ATGCC`"
+  ],
+  "answer": 1,
+  "explain": "Strings cannot be changed in place, so item assignment raises `TypeError`. Build a new string instead: `dna = \"G\" + dna[1:]`. Every string method, like `replace` or `upper`, also returns a new string.",
+  "verify": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "id": "q_type_missing_arg",
+  "tags": [
+   "TypeError",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "def dilution_volume(stock, final, volume):\n    return final * volume / stock\n\nprint(dilution_volume(100, 1))",
+  "choices": [
+   "`ZeroDivisionError`",
+   "It prints `0.01`",
+   "`TypeError`",
+   "It prints `None`"
+  ],
+  "answer": 2,
+  "explain": "The function asks for three values but gets two, and Python will not guess the missing `volume`. The message names the missing argument. The habit: match the call to the `def` line, or give the parameter a default such as `volume=10`.",
+  "verify": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "id": "q_type_none_times",
+  "tags": [
+   "TypeError",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What happens on the last line?",
+  "code": "def gc(seq):\n    print((seq.count(\"G\") + seq.count(\"C\")) / len(seq))\n\nresult = gc(\"GGCA\") * 100",
+  "choices": [
+   "`result` becomes `0.75`",
+   "`NameError`",
+   "`result` becomes `75.0`",
+   "`TypeError`"
+  ],
+  "answer": 3,
+  "explain": "The function *prints* 0.75 but returns nothing, so `gc(\"GGCA\")` is `None`, and `None * 100` is a `TypeError`. The habit: functions that compute something should `return` it; print the result outside the function.",
+  "verify": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "id": "q_type_str_translate",
+  "tags": [
+   "TypeError",
+   "11_biopython"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "dna = \"ATGGCCTAA\"\nprint(dna.translate())",
+  "choices": [
+   "It prints `MA`",
+   "`TypeError`",
+   "`AttributeError`",
+   "It prints `MA*`"
+  ],
+  "answer": 1,
+  "explain": "A plain string also has a `translate` method, but it is a text tool that needs a character table, so calling it empty is a `TypeError`. Biology methods belong to Biopython's `Seq`: `Seq(dna).translate()` gives `MA*`. The habit: wrap sequences in `Seq(...)` before using biology methods.",
+  "verify": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "id": "q_value_int_decimal",
+  "tags": [
+   "ValueError",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "print(int(\"22.5\"))",
+  "choices": [
+   "It prints `22`",
+   "It prints `23`",
+   "`ValueError`",
+   "`TypeError`"
+  ],
+  "answer": 2,
+  "explain": "`int()` can turn text like `\"22\"` into a number, but text with a decimal point is not a valid whole number, so it raises `ValueError`. Use `float(\"22.5\")` for measurements, and `int(float(...))` only if you really want to drop the decimals.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_value_messy_fix",
+  "tags": [
+   "ValueError",
+   "08_errors"
+  ],
+  "kind": "fix",
+  "prompt": "`messy_measurements.txt` contains lines like `n/a` and `error`, and this loop crashes with `ValueError`. Which change keeps every good reading and skips the bad ones?",
+  "code": "values = []\nfor line in open(\"messy_measurements.txt\"):\n    line = line.strip()\n    if line and not line.startswith(\"#\"):\n        values.append(float(line))",
+  "choices": [
+   "Replace `n/a` with `0` before converting",
+   "Wrap only `values.append(float(line))` in `try:` / `except ValueError: continue`",
+   "Use `int(line)` instead of `float(line)`",
+   "Wrap the whole `for` loop in one `try:` / `except: pass`"
+  ],
+  "answer": 1,
+  "explain": "A `try` around the single risky line skips just that line and carries on. A `try` around the whole loop stops at the first bad line, and replacing `n/a` with 0 silently adds a fake reading. The habit: keep `try` blocks small and catch the specific error you expect."
+ },
+ {
+  "id": "q_value_unpack",
+  "tags": [
+   "ValueError",
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "A primer line has an extra word. What happens?",
+  "code": "line = \"LMNA_F GCTGAGTACA forward\"\nname, seq = line.split()\nprint(name)",
+  "choices": [
+   "`IndexError`",
+   "It prints `LMNA_F GCTGAGTACA`",
+   "It prints `LMNA_F`",
+   "`ValueError`"
+  ],
+  "answer": 3,
+  "explain": "`split()` gives three pieces but there are only two names to fill, so Python raises *too many values to unpack*. The habit: check the number of columns, or take only what you need: `parts = line.split()` then `name, seq = parts[0], parts[1]`.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_value_list_index",
+  "tags": [
+   "ValueError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "genes = [\"GAPDH\", \"LMNA\", \"IL6\"]\nprint(genes.index(\"ACTB\"))",
+  "choices": [
+   "It prints `None`",
+   "`ValueError`",
+   "`IndexError`",
+   "It prints `-1`"
+  ],
+  "answer": 1,
+  "explain": "A list's `.index()` raises `ValueError` when the item is not there (a string's `.find()` is the one that returns -1). The habit: test with `if \"ACTB\" in genes:` before asking for its position.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_value_raise",
+  "tags": [
+   "ValueError",
+   "08_errors"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "def dilution_factor(stock, final):\n    if final > stock:\n        raise ValueError(\"final is above stock\")\n    return stock / final\n\nprint(dilution_factor(10, 50))",
+  "choices": [
+   "It prints `0.2`",
+   "It prints `5.0`",
+   "`ValueError: final is above stock`",
+   "Nothing happens"
+  ],
+  "answer": 2,
+  "explain": "`raise` stops the function on purpose with your own message, because you cannot dilute 10 mM up to 50 mM. Raising early with a clear message beats returning a silly number that spreads through the rest of the analysis.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_value_wrong_except",
+  "tags": [
+   "ValueError",
+   "08_errors"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "try:\n    od = float(\"n/a\")\nexcept TypeError:\n    od = None\nprint(od)",
+  "choices": [
+   "It prints `0.0`",
+   "It prints `None`",
+   "It prints `n/a`",
+   "`ValueError`"
+  ],
+  "answer": 3,
+  "explain": "`float(\"n/a\")` raises `ValueError`, and an `except TypeError` does not catch it, so the program still crashes. The habit: run the risky line once on bad input, read the error name, and catch exactly that type.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_value_pandas_and",
+  "tags": [
+   "ValueError",
+   "10_data_analysis"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "import pandas as pd\ndf = pd.read_csv(\"expression.csv\")\nsig = df[(df[\"p_value\"] < 0.05) and (df[\"log2_fold_change\"] > 1)]",
+  "choices": [
+   "`KeyError`",
+   "`sig` is empty",
+   "`sig` holds the significant up-regulated genes",
+   "`ValueError`"
+  ],
+  "answer": 3,
+  "explain": "Python's `and` wants one True or False, but each comparison is a whole column of them, so pandas raises *the truth value of a Series is ambiguous*. Combine column conditions with `&` (and `|` for or), each in its own brackets.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_value_seqio_read",
+  "tags": [
+   "ValueError",
+   "11_biopython"
+  ],
+  "kind": "predict",
+  "prompt": "`sequences.fasta` holds five records. What happens?",
+  "code": "from Bio import SeqIO\nrecord = SeqIO.read(\"sequences.fasta\", \"fasta\")\nprint(record.id)",
+  "choices": [
+   "It prints all five IDs",
+   "`ValueError`",
+   "`FileNotFoundError`",
+   "It prints the first ID, `lmnA_frag`"
+  ],
+  "answer": 1,
+  "explain": "`SeqIO.read` is for files with **exactly one** record and complains when there are more. Use `SeqIO.parse` in a `for` loop for multi-record files.",
+  "verify": {
+   "error": "ValueError"
+  }
+ },
+ {
+  "id": "q_index_len",
+  "tags": [
+   "IndexError",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "seq = \"ATGCC\"\nprint(seq[len(seq)])",
+  "choices": [
+   "It prints `C`",
+   "`IndexError`",
+   "It prints an empty line",
+   "It prints `5`"
+  ],
+  "answer": 1,
+  "explain": "`len(seq)` is 5, but positions run 0 to 4, so position 5 is past the end. The last base is `seq[len(seq) - 1]`, or more simply `seq[-1]`.",
+  "verify": {
+   "error": "IndexError"
+  }
+ },
+ {
+  "id": "q_index_slice_past_end",
+  "tags": [
+   "IndexError",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "seq = \"ATGCC\"\nprint(seq[3:10])",
+  "choices": [
+   "It prints an empty line",
+   "`IndexError`",
+   "It prints `CC`",
+   "It prints `GCC`"
+  ],
+  "answer": 2,
+  "explain": "Slices are forgiving: they stop quietly at the end of the string, so `seq[3:10]` gives what is there, `CC`. Only single positions like `seq[10]` raise `IndexError`. This is handy for the last, short codon, but it also means a too-long slice will not warn you.",
+  "verify": {
+   "output": "CC"
+  }
+ },
+ {
+  "id": "q_index_empty_filter",
+  "tags": [
+   "IndexError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "cts = [18.1, 17.9, 35.2]\nlow = [c for c in cts if c < 15]\nprint(low[0])",
+  "choices": [
+   "`IndexError`",
+   "It prints `[]`",
+   "It prints `18.1`",
+   "It prints `None`"
+  ],
+  "answer": 0,
+  "explain": "No Ct value is below 15, so `low` is an empty list and has no position 0. The habit: after filtering, check `if low:` (or `len(low)`) before taking an item.",
+  "verify": {
+   "error": "IndexError"
+  }
+ },
+ {
+  "id": "q_index_range_plus_one",
+  "tags": [
+   "IndexError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "primers = [\"LMNA_F\", \"LMNA_R\", \"GAPDH_F\"]\nfor i in range(1, len(primers) + 1):\n    print(primers[i])",
+  "choices": [
+   "It prints two names, then `IndexError`",
+   "It prints three names, then `IndexError`",
+   "`IndexError` before anything prints",
+   "It prints all three names"
+  ],
+  "answer": 0,
+  "explain": "Counting from 1 skips `LMNA_F` at position 0 and then asks for position 3, which does not exist. Python lists start at 0; the simplest habit is `for name in primers:`, no positions needed.",
+  "verify": {
+   "error": "IndexError"
+  }
+ },
+ {
+  "id": "q_key_case",
+  "tags": [
+   "KeyError",
+   "05_dictionaries"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "expr = {\"LMNA\": 1046.4, \"LMNB1\": 299.1}\nprint(expr[\"lmna\"])",
+  "choices": [
+   "It prints `1046.4`",
+   "It prints `None`",
+   "`KeyError`",
+   "`NameError`"
+  ],
+  "answer": 2,
+  "explain": "Dictionary keys must match exactly, including upper and lower case, and `\"lmna\"` is not a key. The habit: tidy names when you build the dictionary (e.g. `.upper()`) and look them up the same way.",
+  "verify": {
+   "error": "KeyError"
+  }
+ },
+ {
+  "id": "q_key_get",
+  "tags": [
+   "KeyError",
+   "05_dictionaries"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "expr = {\"LMNA\": 1046.4, \"LMNB1\": 299.1}\nprint(expr.get(\"CDKN1A\", 0))",
+  "choices": [
+   "`CDKN1A`",
+   "`KeyError`",
+   "`0`",
+   "`None`"
+  ],
+  "answer": 2,
+  "explain": "`.get(key, default)` returns the default when the key is missing, instead of raising `KeyError`. Use it when a missing gene genuinely means zero; use `expr[key]` when a missing key should be an error you notice.",
+  "verify": {
+   "output": "0"
+  }
+ },
+ {
+  "id": "q_key_counting",
+  "tags": [
+   "KeyError",
+   "05_dictionaries"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "counts = {}\nfor base in \"GATTACA\":\n    counts[base] += 1\nprint(counts)",
+  "choices": [
+   "It prints `{}`",
+   "`TypeError`",
+   "It prints `{'G': 1, 'A': 3, 'T': 2, 'C': 1}`",
+   "`KeyError`"
+  ],
+  "answer": 3,
+  "explain": "`counts[base] += 1` first reads the old count, but the first `G` has no entry yet. Write `counts[base] = counts.get(base, 0) + 1`, or use `collections.Counter`.",
+  "verify": {
+   "error": "KeyError"
+  }
+ },
+ {
+  "id": "q_key_pandas_column",
+  "tags": [
+   "KeyError",
+   "10_data_analysis"
+  ],
+  "kind": "predict",
+  "prompt": "The columns of `qpcr.csv` are `sample, condition, gene, replicate, ct`. What happens?",
+  "code": "import pandas as pd\ndf = pd.read_csv(\"qpcr.csv\")\nprint(df[\"Ct\"].mean())",
+  "choices": [
+   "`KeyError`",
+   "`AttributeError`",
+   "It prints `NaN`",
+   "It prints the mean Ct"
+  ],
+  "answer": 0,
+  "explain": "Column names are dictionary-like keys, and they are case-sensitive: the column is `ct`, not `Ct`. The habit: `print(df.columns)` right after loading a file and copy the names from there.",
+  "verify": {
+   "error": "KeyError"
+  }
+ },
+ {
+  "id": "q_key_counter",
+  "tags": [
+   "KeyError",
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "from collections import Counter\nbases = Counter(\"ATGGCCATTG\")\nprint(bases[\"N\"])",
+  "choices": [
+   "`KeyError`",
+   "`0`",
+   "`None`",
+   "`1`"
+  ],
+  "answer": 1,
+  "explain": "A `Counter` answers 0 for anything it never saw, so it does not raise `KeyError` like a plain dictionary. That makes it the easy choice for counting bases, codons or cell types.",
+  "verify": {
+   "output": "0"
+  }
+ },
+ {
+  "id": "q_zero_empty_gc",
+  "tags": [
+   "ZeroDivisionError",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "A FASTA record came out empty. What happens?",
+  "code": "def gc_content(seq):\n    return (seq.count(\"G\") + seq.count(\"C\")) / len(seq)\n\nprint(gc_content(\"\"))",
+  "choices": [
+   "`ValueError`",
+   "It prints `0.0`",
+   "It prints `0`",
+   "`ZeroDivisionError`"
+  ],
+  "answer": 3,
+  "explain": "An empty string has length 0, and Python refuses to divide by zero. The habit: guard the edge case first, `if not seq: return 0.0`, before dividing.",
+  "verify": {
+   "error": "ZeroDivisionError"
+  }
+ },
+ {
+  "id": "q_zero_filtered_mean",
+  "tags": [
+   "ZeroDivisionError",
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "All wells failed. What happens?",
+  "code": "cts = [36.2, 38.0, 40.0]\ngood = [c for c in cts if c < 35]\nprint(sum(good) / len(good))",
+  "choices": [
+   "It prints `nan`",
+   "`IndexError`",
+   "It prints `0.0`",
+   "`ZeroDivisionError`"
+  ],
+  "answer": 3,
+  "explain": "The filter leaves an empty list: `sum(good)` is 0 and `len(good)` is 0, and 0 / 0 is a `ZeroDivisionError`. After any filter, ask what should happen when nothing passes, and handle it with `if good:`.",
+  "verify": {
+   "error": "ZeroDivisionError"
+  }
+ },
+ {
+  "id": "q_zero_test_fix",
+  "tags": [
+   "ZeroDivisionError",
+   "12_building_tools"
+  ],
+  "kind": "fix",
+  "prompt": "The test `test_mean_empty` calls `mean_od([])` and crashes with `ZeroDivisionError`. The test expects `0.0`. Which fix is best?",
+  "code": "def mean_od(values):\n    return sum(values) / len(values)",
+  "choices": [
+   "Change `/` to `//`",
+   "Delete the test",
+   "Return `sum(values) / (len(values) + 1)`",
+   "Add `if not values: return 0.0` as the first line of the function"
+  ],
+  "answer": 3,
+  "explain": "A guard for the empty case handles it explicitly and leaves the normal calculation untouched. Adding 1 to the length gives wrong means for every real plate. Tests are exactly how you catch edge cases like this, so fix the code, not the test."
+ },
+ {
+  "id": "q_zero_numpy",
+  "tags": [
+   "ZeroDivisionError",
+   "10_data_analysis"
+  ],
+  "kind": "predict",
+  "prompt": "What happens with numpy arrays?",
+  "code": "import numpy as np\nod = np.array([0.5, 0.2])\nblank = np.array([0.1, 0.0])\nprint(od / blank)",
+  "choices": [
+   "`ZeroDivisionError`",
+   "It prints `[ 5. inf]` (with a warning)",
+   "It prints `[5. 0.]`",
+   "It prints `[5.]`"
+  ],
+  "answer": 1,
+  "explain": "numpy does not stop on division by zero: it puts `inf` (or `nan` for 0/0) into the result and only shows a warning. That means a bad blank can travel silently into your plot, so check with `np.isfinite()` or clean blanks first."
+ },
+ {
+  "id": "q_file_typo",
+  "tags": [
+   "FileNotFoundError",
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "The workspace has `sequences.fasta`. What happens?",
+  "code": "with open(\"sequence.fasta\") as f:\n    print(f.readline())",
+  "choices": [
+   "It creates the file",
+   "It prints the first header line",
+   "`FileNotFoundError`",
+   "It prints an empty line"
+  ],
+  "answer": 2,
+  "explain": "The name is missing an *s*, and opening for reading needs the exact file name. The habit: copy the name from the file list, and when unsure, `print(os.listdir())` to see what is really there.",
+  "verify": {
+   "error": "FileNotFoundError"
+  }
+ },
+ {
+  "id": "q_file_folder",
+  "tags": [
+   "FileNotFoundError",
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "`qpcr.csv` sits directly in the workspace folder, with no `data` subfolder. What happens?",
+  "code": "with open(\"data/qpcr.csv\") as f:\n    print(f.readline().strip())",
+  "choices": [
+   "`NameError`",
+   "`PermissionError`",
+   "It prints the header row",
+   "`FileNotFoundError`"
+  ],
+  "answer": 3,
+  "explain": "A path is looked up relative to the folder the program runs in, and there is no `data` folder there. The habit: know your working folder, and use the plain name `qpcr.csv` for files that sit next to your script.",
+  "verify": {
+   "error": "FileNotFoundError"
+  }
+ },
+ {
+  "id": "q_file_write_mode",
+  "tags": [
+   "FileNotFoundError",
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "`results.txt` does not exist before this runs. What happens?",
+  "code": "with open(\"results.txt\", \"w\") as f:\n    f.write(\"LMNA 2.4\\n\")\nprint(open(\"results.txt\").read().strip())",
+  "choices": [
+   "It prints `LMNA 2.4`",
+   "It prints nothing",
+   "`FileNotFoundError` on line 3",
+   "`FileNotFoundError` on line 1"
+  ],
+  "answer": 0,
+  "explain": "Mode `\"w\"` creates the file if it is missing (and empties it if it exists!), so the later read finds it. Only reading mode `\"r\"`, the default, needs the file to exist already.",
+  "verify": {
+   "output": "LMNA 2.4"
+  }
+ },
+ {
+  "id": "q_file_fix_check",
+  "tags": [
+   "FileNotFoundError",
+   "08_errors"
+  ],
+  "kind": "fix",
+  "prompt": "A script loops over plate files named by the user and crashes with `FileNotFoundError` on a missing one. Which change reports the missing file and moves on to the next?",
+  "code": "for name in [\"run1.csv\", \"run9.csv\"]:\n    text = open(\"experiments/\" + name).read()\n    print(name, len(text))",
+  "choices": [
+   "Put the `open` line in `try:` with `except FileNotFoundError: print(\"missing:\", name)` and `continue`",
+   "Open the file with mode `\"w\"` instead",
+   "Put `import os` at the top",
+   "Use `except ValueError:` around the loop"
+  ],
+  "answer": 0,
+  "explain": "Catching `FileNotFoundError` around the open lets you report the problem and carry on with the other files. Opening with `\"w\"` would create an empty file and hide the mistake. Catch the specific error you expect so other bugs still show up."
+ },
+ {
+  "id": "q_attr_list_upper",
+  "tags": [
+   "AttributeError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "seqs = [\"atgcc\", \"ggcta\"]\nprint(seqs.upper())",
+  "choices": [
+   "It prints `['atgcc', 'ggcta']`",
+   "It prints `['ATGCC', 'GGCTA']`",
+   "`AttributeError`",
+   "`TypeError`"
+  ],
+  "answer": 2,
+  "explain": "`.upper()` belongs to strings, not lists, so the list has no such attribute. Apply it to each item: `[s.upper() for s in seqs]`. The habit: when you see *object has no attribute*, check the type named in the message.",
+  "verify": {
+   "error": "AttributeError"
+  }
+ },
+ {
+  "id": "q_attr_str_reverse",
+  "tags": [
+   "AttributeError",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "dna = \"ATGCC\"\nprint(dna.reverse())",
+  "choices": [
+   "It prints `None`",
+   "It prints `GGCAT`",
+   "It prints `CCGTA`",
+   "`AttributeError`"
+  ],
+  "answer": 3,
+  "explain": "Strings have no `.reverse()` method (lists do). Reverse a string with a slice: `dna[::-1]`. Remember that reversing is only half of a reverse complement; you still have to swap A-T and G-C.",
+  "verify": {
+   "error": "AttributeError"
+  }
+ },
+ {
+  "id": "q_attr_append_none",
+  "tags": [
+   "AttributeError",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "hits = []\nhits = hits.append(\"LMNA\")\nhits = hits.append(\"LMNB1\")",
+  "choices": [
+   "`AttributeError` on line 3",
+   "`TypeError` on line 2",
+   "`hits` ends as `['LMNB1']`",
+   "`hits` ends as `['LMNA', 'LMNB1']`"
+  ],
+  "answer": 0,
+  "explain": "`append` changes the list in place and returns `None`, so line 2 replaces the list with `None`, and `None` has no `append`. The habit: call `hits.append(...)` on its own line, without assigning the result.",
+  "verify": {
+   "error": "AttributeError"
+  }
+ },
+ {
+  "id": "q_attr_str_revcomp",
+  "tags": [
+   "AttributeError",
+   "11_biopython"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "from Bio.Seq import Seq\ndna = \"ATGGCC\"\nprint(dna.reverse_complement())",
+  "choices": [
+   "It prints `GGCCAT`",
+   "`AttributeError`",
+   "`ImportError`",
+   "It prints `CCGGTA`"
+  ],
+  "answer": 1,
+  "explain": "Importing `Seq` is not enough: `dna` is still a plain string, and strings have no `reverse_complement`. Make it a Seq first: `dna = Seq(\"ATGGCC\")`.",
+  "verify": {
+   "error": "AttributeError"
+  }
+ },
+ {
+  "id": "q_attr_self",
+  "tags": [
+   "AttributeError",
+   "12_building_tools"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "class Sample:\n    def __init__(self, name, od):\n        self.name = name\n        od = od\n\ns = Sample(\"WT\", 0.42)\nprint(s.od)",
+  "choices": [
+   "It prints `None`",
+   "It prints `0.42`",
+   "`AttributeError`",
+   "`NameError`"
+  ],
+  "answer": 2,
+  "explain": "`od = od` only sets a temporary local variable; nothing is stored on the object. Values that should live on the object need `self.`: `self.od = od`.",
+  "verify": {
+   "error": "AttributeError"
+  }
+ },
+ {
+  "id": "q_attr_re_none",
+  "tags": [
+   "AttributeError",
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "There is no EcoRI site in this sequence. What happens?",
+  "code": "import re\nm = re.search(\"GAATTC\", \"ATGGCCATTG\")\nprint(m.start())",
+  "choices": [
+   "It prints `None`",
+   "`ValueError`",
+   "It prints `-1`",
+   "`AttributeError`"
+  ],
+  "answer": 3,
+  "explain": "`re.search` returns `None` when it finds nothing, and `None` has no `.start()`. The habit: `if m:` before using a match, or use `re.finditer` and loop over the hits.",
+  "verify": {
+   "error": "AttributeError"
+  }
+ },
+ {
+  "id": "q_unbound_counter",
+  "tags": [
+   "UnboundLocalError",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "count = 0\n\ndef add_read():\n    count = count + 1\n\nadd_read()\nprint(count)",
+  "choices": [
+   "It prints `0`",
+   "`UnboundLocalError`",
+   "`NameError`",
+   "It prints `1`"
+  ],
+  "answer": 1,
+  "explain": "Because the function assigns to `count`, Python treats `count` as a local name throughout the function, and the right-hand side reads it before it has a value. Pass values in and return results instead: `def add_read(count): return count + 1`.",
+  "verify": {
+   "error": "UnboundLocalError"
+  }
+ },
+ {
+  "id": "q_unbound_fix",
+  "tags": [
+   "UnboundLocalError",
+   "06_functions"
+  ],
+  "kind": "fix",
+  "prompt": "`add_ct` crashes with `UnboundLocalError`. Which version is the cleanest fix?",
+  "code": "total_ct = 0\n\ndef add_ct(ct):\n    total_ct += ct\n\nadd_ct(18.1)",
+  "choices": [
+   "`def add_ct(total, ct): return total + ct` and call `total_ct = add_ct(total_ct, 18.1)`",
+   "Rename the parameter `ct` to `total_ct`",
+   "Move `total_ct = 0` inside the function",
+   "Change `+=` to `=+`"
+  ],
+  "answer": 0,
+  "explain": "A function that takes its inputs as parameters and returns its result is easy to test and has no hidden links to outside variables. Moving `total_ct = 0` inside resets the total on every call, and `=+` just assigns `+ct`. (`global` also works, but it gets messy in bigger programs.)"
+ },
+ {
+  "id": "q_unbound_branch",
+  "tags": [
+   "UnboundLocalError",
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "def classify(ct):\n    if ct < 35:\n        call = \"detected\"\n    return call\n\nprint(classify(37.2))",
+  "choices": [
+   "It prints nothing",
+   "It prints `detected`",
+   "It prints `None`",
+   "`UnboundLocalError`"
+  ],
+  "answer": 3,
+  "explain": "With Ct 37.2 the `if` body never runs, so `call` is never given a value before `return call`. The habit: make sure every path sets the variable, for example with an `else: call = \"not detected\"`.",
+  "verify": {
+   "error": "UnboundLocalError"
+  }
+ },
+ {
+  "id": "q_timeout_no_update",
+  "tags": [
+   "Timeout",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "od = 0.05\nhours = 0\nwhile od < 1.0:\n    hours += 1\nprint(hours)",
+  "choices": [
+   "It runs forever and is stopped (Timeout)",
+   "`ValueError`",
+   "It prints `20`",
+   "It prints `0`"
+  ],
+  "answer": 0,
+  "explain": "Nothing inside the loop changes `od`, so `od < 1.0` stays True forever. The habit: for every `while` loop, point to the line in its body that moves it towards the stopping condition (here something like `od = od * 1.5`)."
+ },
+ {
+  "id": "q_timeout_not_equal",
+  "tags": [
+   "Timeout",
+   "03_lists_loops"
+  ],
+  "kind": "fix",
+  "prompt": "This doubling loop never stops. Which change fixes it?",
+  "code": "od = 0.05\ndoublings = 0\nwhile od != 1.0:\n    od = od * 2\n    doublings += 1",
+  "choices": [
+   "Use `od = od + 2`",
+   "Start with `doublings = 1`",
+   "Use `while od == 1.0:`",
+   "Use `while od < 1.0:`"
+  ],
+  "answer": 3,
+  "explain": "`od` goes 0.1, 0.2, 0.4, 0.8, 1.6, ... and jumps right over 1.0, so `!= 1.0` is always True. Stop with `<` or `>=` instead of an exact equality, especially with decimal numbers that are rarely exact."
+ },
+ {
+  "id": "q_timeout_find",
+  "tags": [
+   "Timeout",
+   "02_sequences"
+  ],
+  "kind": "fix",
+  "prompt": "This loop should print every position of `A` but runs forever. Which change fixes it?",
+  "code": "seq = \"ATGAAATAG\"\npos = seq.find(\"A\")\nwhile pos != -1:\n    print(pos)\n    pos = seq.find(\"A\", pos)",
+  "choices": [
+   "Search from the next position: `seq.find(\"A\", pos + 1)`",
+   "Use `seq.count(\"A\")` instead of `find`",
+   "Change the condition to `while pos == -1:`",
+   "Start with `pos = 0`"
+  ],
+  "answer": 0,
+  "explain": "`seq.find(\"A\", pos)` finds the same A it just found, so `pos` never changes. Starting the next search at `pos + 1` moves past it. If a `while` loop hangs, print the loop variable each pass and see whether it is really changing."
+ },
+ {
+  "id": "q_timeout_meaning",
+  "tags": [
+   "Timeout",
+   "08_errors"
+  ],
+  "kind": "concept",
+  "prompt": "The app says *Your code was still running after 15 seconds and was stopped.* What is the most likely cause?",
+  "code": "",
+  "choices": [
+   "A missing colon after `for`",
+   "A `while` loop whose condition never becomes False",
+   "A typo in a variable name",
+   "The data file is too large to open"
+  ],
+  "answer": 1,
+  "explain": "Typos and missing colons stop the program immediately with an error; only something that keeps going ends in a timeout. Look at each `while` loop and check that its body changes the variable in its condition."
+ },
+ {
+  "id": "q_check_first_codon",
+  "tags": [
+   "CheckFailed",
+   "02_sequences"
+  ],
+  "kind": "fix",
+  "prompt": "Which expression gives the first codon, `ATG`?",
+  "code": "seq = \"ATGGCCTAA\"",
+  "choices": [
+   "`seq[1:4]`",
+   "`seq[0:2]`",
+   "`seq[0:3]`",
+   "`seq[1:3]`"
+  ],
+  "answer": 2,
+  "explain": "Python counts from 0 and a slice stops **before** its end number, so `seq[0:3]` takes positions 0, 1 and 2. Quick check: the length of a slice is end minus start, and a codon needs 3."
+ },
+ {
+  "id": "q_check_snp_position",
+  "tags": [
+   "CheckFailed",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "A paper says the variant is at base 5 (biologists count from 1). What does this print?",
+  "code": "seq = \"ATGCAGT\"\nprint(seq[5])",
+  "choices": [
+   "`G`",
+   "`C`",
+   "`T`",
+   "`A`"
+  ],
+  "answer": 0,
+  "explain": "Python position 5 is the **sixth** base, `G`. Base 5 in 1-based numbering is `seq[4]`, `A`. The habit: subtract 1 when turning a biologist's position into a Python index, and write a comment saying which convention you use.",
+  "verify": {
+   "output": "G"
+  }
+ },
+ {
+  "id": "q_check_double_equals",
+  "tags": [
+   "CheckFailed",
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "ct = 18.0\nct == 22.5\nprint(ct)",
+  "choices": [
+   "`22.5`",
+   "`18.0`",
+   "`False`",
+   "`SyntaxError`"
+  ],
+  "answer": 1,
+  "explain": "`ct == 22.5` only asks a question (the answer, False, is thrown away); it does not change `ct`. Use `=` to store and `==` to compare; a line containing just a comparison is almost always a slip.",
+  "verify": {
+   "output": "18.0"
+  }
+ },
+ {
+  "id": "q_check_total_reset",
+  "tags": [
+   "CheckFailed",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "reads = [120, 80, 50]\nfor r in reads:\n    total = 0\n    total += r\nprint(total)",
+  "choices": [
+   "`0`",
+   "`250`",
+   "`50`",
+   "`120`"
+  ],
+  "answer": 2,
+  "explain": "`total = 0` sits inside the loop, so the total is reset on every pass and only the last value, 50, survives. Set up counters and totals **before** the loop; only the updating line goes inside.",
+  "verify": {
+   "output": "50"
+  }
+ },
+ {
+  "id": "q_check_print_return",
+  "tags": [
+   "CheckFailed",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "def gc(seq):\n    print((seq.count(\"G\") + seq.count(\"C\")) / len(seq))\n\nx = gc(\"GGCA\")\nprint(x)",
+  "choices": [
+   "Only `0.75`",
+   "`None` then `0.75`",
+   "`0.75` then `0.75`",
+   "`0.75` then `None`"
+  ],
+  "answer": 3,
+  "explain": "The function shows 0.75 on screen but hands back nothing, so `x` is `None`. An exercise check that tests the returned value fails even though the output looks right. Use `return` to give a value back; `print` is only for people to read.",
+  "verify": {
+   "output": "0.75\nNone"
+  }
+ },
+ {
+  "id": "q_check_floor_division",
+  "tags": [
+   "CheckFailed",
+   "01_first_steps"
+  ],
+  "kind": "predict",
+  "prompt": "Average colony count of three plates. What does this print?",
+  "code": "counts = [12, 15, 14]\nprint(sum(counts) // len(counts))",
+  "choices": [
+   "`13`",
+   "`14`",
+   "`13.67`",
+   "`13.666666666666666`"
+  ],
+  "answer": 0,
+  "explain": "`//` is floor division: it throws away the fraction and does not round, so 41 // 3 is 13. Use `/` for averages and concentrations, and `round(x, 2)` if you want fewer decimals.",
+  "verify": {
+   "output": "13"
+  }
+ },
+ {
+  "id": "q_check_mutable_default",
+  "tags": [
+   "CheckFailed",
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What does the second print show?",
+  "code": "def add_hit(gene, hits=[]):\n    hits.append(gene)\n    return hits\n\nprint(add_hit(\"LMNA\"))\nprint(add_hit(\"IL6\"))",
+  "choices": [
+   "`['IL6']`",
+   "`['LMNA', 'IL6']`",
+   "`['LMNA']`",
+   "`TypeError`"
+  ],
+  "answer": 1,
+  "explain": "The default list is created once, when the function is defined, and every call reuses the same list, so hits pile up between calls. The habit: use `hits=None` and inside write `if hits is None: hits = []`.",
+  "verify": {
+   "output": "['LMNA']\n['LMNA', 'IL6']"
+  }
+ },
+ {
+  "id": "q_check_text_max",
+  "tags": [
+   "CheckFailed",
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "These Ct values were read from a text file. What does this print?",
+  "code": "cts = [\"22.5\", \"9.8\", \"18.1\"]\nprint(max(cts))",
+  "choices": [
+   "`TypeError`",
+   "`22.5`",
+   "`9.8`",
+   "`18.1`"
+  ],
+  "answer": 2,
+  "explain": "Text is compared letter by letter, and `\"9\"` comes after `\"2\"` and `\"1\"`, so `\"9.8\"` is the *largest* string. Convert as you read: `cts = [float(c) for c in cts]`, then `max` compares numbers.",
+  "verify": {
+   "output": "9.8"
+  }
+ },
+ {
+  "id": "q_check_csv_strings",
+  "tags": [
+   "CheckFailed",
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "The first data row of `qpcr.csv` has `ct` 18.09. What does this print?",
+  "code": "import csv\nwith open(\"qpcr.csv\") as f:\n    row = next(csv.DictReader(f))\nprint(row[\"ct\"] + row[\"ct\"])",
+  "choices": [
+   "`TypeError`",
+   "`18.09`",
+   "`36.18`",
+   "`18.0918.09`"
+  ],
+  "answer": 3,
+  "explain": "`csv.DictReader` gives every value as text, and `+` on two strings joins them. Convert each number you need: `float(row[\"ct\"])`.",
+  "verify": {
+   "output": "18.0918.09"
+  }
+ },
+ {
+  "id": "q_check_minus_strand",
+  "tags": [
+   "CheckFailed",
+   "11_biopython"
+  ],
+  "kind": "fix",
+  "prompt": "A GenBank feature is on the minus strand (`strand == -1`). Which line gives the right protein?",
+  "code": "# genome is a Seq; start and end come from the feature\nprotein = genome[start:end].translate(table=4)",
+  "choices": [
+   "`genome[start:end][::-1].translate(table=4)`",
+   "`genome[end:start].translate(table=4)`",
+   "`genome[start - 1:end].translate(table=4)`",
+   "`genome[start:end].reverse_complement().translate(table=4)`"
+  ],
+  "answer": 3,
+  "explain": "The slice gives the top strand; a minus-strand gene is read on the other strand, which is the **reverse complement**, so reversing alone is not enough. Even easier: `feature.extract(record.seq)` handles the strand for you."
+ },
+ {
+  "id": "q_check_percent",
+  "tags": [
+   "CheckFailed",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "seq = \"GGCAT\"\ngc = (seq.count(\"G\") + seq.count(\"C\")) / len(seq)\nprint(f\"GC content: {gc}%\")",
+  "choices": [
+   "`GC content: 60.0%`",
+   "`GC content: 0.6%`",
+   "`GC content: 60%`",
+   "`GC content: 3%`"
+  ],
+  "answer": 1,
+  "explain": "The division gives a fraction (0.6), not a percentage. Multiply by 100 for percent, or let the f-string do it with `{gc:.1%}`. The habit: decide whether a function returns a fraction or a percent and say so in its name or docstring.",
+  "verify": {
+   "output": "GC content: 0.6%"
+  }
+ },
+ {
+  "id": "q_check_case_count",
+  "tags": [
+   "CheckFailed",
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "This FASTA line mixes cases (lower case often marks repeats). What does this print?",
+  "code": "seq = \"atgGCgc\"\nprint(seq.count(\"G\"))",
+  "choices": [
+   "`0`",
+   "`3`",
+   "`1`",
+   "`2`"
+  ],
+  "answer": 2,
+  "explain": "`count` is case-sensitive, so the lower-case `g`s are not counted. The habit: tidy a sequence with `.upper()` as soon as you read it.",
+  "verify": {
+   "output": "1"
+  }
+ },
+ {
+  "id": "q_check_or",
+  "tags": [
+   "CheckFailed",
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "count = 0\nfor base in \"ATAT\":\n    if base == \"G\" or \"C\":\n        count += 1\nprint(count)",
+  "choices": [
+   "`2`",
+   "`SyntaxError`",
+   "`0`",
+   "`4`"
+  ],
+  "answer": 3,
+  "explain": "Python reads this as `(base == \"G\") or \"C\"`, and a non-empty string like `\"C\"` counts as True, so every base passes. Write both comparisons in full, `base == \"G\" or base == \"C\"`, or use `base in \"GC\"`.",
+  "verify": {
+   "output": "4"
+  }
+ },
+ {
+  "id": "q_check_elif_order",
+  "tags": [
+   "CheckFailed",
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "ct = 12.0\nif ct < 35:\n    print(\"detected\")\nelif ct < 15:\n    print(\"very high expression\")",
+  "choices": [
+   "`detected`",
+   "Both lines",
+   "Nothing",
+   "`very high expression`"
+  ],
+  "answer": 0,
+  "explain": "Python takes only the **first** branch that is True; `12 < 35` already matches, so the `elif` is never checked. Order conditions from the most specific to the most general.",
+  "verify": {
+   "output": "detected"
+  }
+ },
+ {
+  "id": "q_check_codons_partial",
+  "tags": [
+   "CheckFailed",
+   "03_lists_loops"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "seq = \"ATGGCCTAAG\"\nprint([seq[i:i+3] for i in range(0, len(seq), 3)])",
+  "choices": [
+   "`['ATG', 'GCC', 'TAA']`",
+   "`['ATG', 'GCC', 'TAA', 'G']`",
+   "`IndexError`",
+   "`['ATG', 'TGG', 'GGC']`"
+  ],
+  "answer": 1,
+  "explain": "The length, 10, is not a multiple of 3, and slices never complain, so the last codon is a lone `G`. Use `range(0, len(seq) - 2, 3)` (or check `len(codon) == 3`) when only full codons count.",
+  "verify": {
+   "output": "['ATG', 'GCC', 'TAA', 'G']"
+  }
+ },
+ {
+  "id": "q_check_zip_short",
+  "tags": [
+   "CheckFailed",
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "One Ct value is missing. What does this print?",
+  "code": "genes = [\"LMNA\", \"IL6\", \"GAPDH\"]\ncts = [22.5, 30.1]\nprint(list(zip(genes, cts)))",
+  "choices": [
+   "`IndexError`",
+   "`[('LMNA', 22.5), ('IL6', 30.1)]`",
+   "`ValueError`",
+   "`[('LMNA', 22.5), ('IL6', 30.1), ('GAPDH', None)]`"
+  ],
+  "answer": 1,
+  "explain": "`zip` stops at the shorter list without any warning, so `GAPDH` simply disappears. Check `len(genes) == len(cts)` first, or use `zip(genes, cts, strict=True)` so a mismatch raises an error.",
+  "verify": {
+   "output": "[('LMNA', 22.5), ('IL6', 30.1)]"
+  }
+ },
+ {
+  "id": "q_check_ddct",
+  "tags": [
+   "CheckFailed",
+   "10_data_analysis"
+  ],
+  "kind": "predict",
+  "prompt": "LMNA has ΔΔCt = 2.0 in the treated sample. What does this print?",
+  "code": "ddct = 2.0\nprint(2 ** -ddct)",
+  "choices": [
+   "`-4.0`",
+   "`0.5`",
+   "`4.0`",
+   "`0.25`"
+  ],
+  "answer": 3,
+  "explain": "A higher Ct means less template, so a positive ΔΔCt is **down**-regulation: fold change = 2^(−ΔΔCt) = 0.25. Forgetting the minus sign flips up and down; sanity-check one gene by hand before trusting a whole table.",
+  "verify": {
+   "output": "0.25"
+  }
+ },
+ {
+  "id": "q_check_type_microscope",
+  "tags": [
+   "CheckFailed",
+   "08_errors"
+  ],
+  "kind": "predict",
+  "prompt": "A value from a form looks like a number. What does this print?",
+  "code": "od = \"0.45\"\nprint(type(od))",
+  "choices": [
+   "`<class 'str'>`",
+   "`<class 'int'>`",
+   "`0.45`",
+   "`<class 'float'>`"
+  ],
+  "answer": 0,
+  "explain": "Quotes make it text, even if it looks like a number. `print(type(x))` is the quickest microscope for silent bugs, like a sum that joins text instead of adding.",
+  "verify": {
+   "output": "<class 'str'>"
+  }
+ },
+ {
+  "id": "q_check_assert_float",
+  "tags": [
+   "CheckFailed",
+   "12_building_tools"
+  ],
+  "kind": "predict",
+  "prompt": "What happens when this test runs?",
+  "code": "def mean_od(values):\n    return sum(values) / len(values)\n\nassert mean_od([0.1, 0.2]) == 0.15",
+  "choices": [
+   "The test passes silently",
+   "`AssertionError`",
+   "`ZeroDivisionError`",
+   "`TypeError`"
+  ],
+  "answer": 1,
+  "explain": "Decimals are stored in binary, so 0.1 + 0.2 is 0.30000000000000004 and the mean is not exactly 0.15. In tests compare decimals with a tolerance: `abs(mean_od([0.1, 0.2]) - 0.15) < 1e-9`.",
+  "verify": {
+   "error": "AssertionError"
+  }
+ },
+ {
+  "id": "q_check_query_string",
+  "tags": [
+   "CheckFailed",
+   "12_building_tools"
+  ],
+  "kind": "predict",
+  "prompt": "A web tool reads numbers from the page's URL. What does this print?",
+  "code": "from urllib.parse import parse_qs\nparams = {k: v[0] for k, v in parse_qs(\"stock=50&final=0.5\").items()}\nprint(params[\"final\"] * 2)",
+  "choices": [
+   "`0.5`",
+   "`1.0`",
+   "`0.50.5`",
+   "`TypeError`"
+  ],
+  "answer": 2,
+  "explain": "Everything that comes from a URL or form is text, and `\"0.5\" * 2` repeats the string. Convert at the edge of your program: `float(params[\"final\"])`.",
+  "verify": {
+   "output": "0.50.5"
+  }
+ },
+ {
+  "id": "q_check_method_parens",
+  "tags": [
+   "CheckFailed",
+   "12_building_tools"
+  ],
+  "kind": "concept",
+  "prompt": "`s = Sequence(\"lmnA\", \"ATGGCC\")` works, but `print(s.gc)` shows `<bound method Sequence.gc of ...>` instead of a number. Why?",
+  "code": "",
+  "choices": [
+   "The class needs a `__repr__`",
+   "The sequence must be upper case",
+   "The method was not called: write `s.gc()`",
+   "`gc` needs `self` passed in: write `s.gc(s)`"
+  ],
+  "answer": 2,
+  "explain": "Without brackets you get the method itself, not its result. Python passes `self` for you when you call `s.gc()`. The habit: a method is a function, so it needs `()` to run."
+ },
+ {
+  "id": "q_ch02_transcribe",
+  "tags": [
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "dna = \"ATGCTT\"\nrna = dna.replace(\"T\", \"U\")\nprint(dna, rna)",
+  "choices": [
+   "`ATGCTT AUGCUU`",
+   "`ATGCTT ATGCTT`",
+   "`AUGCUU ATGCTT`",
+   "`AUGCUU AUGCUU`"
+  ],
+  "answer": 0,
+  "explain": "`replace` returns a **new** string and leaves `dna` unchanged, because strings are immutable. Always store the result of a string method in a variable if you want to keep it.",
+  "verify": {
+   "output": "ATGCTT AUGCUU"
+  }
+ },
+ {
+  "id": "q_ch02_revcomp",
+  "tags": [
+   "02_sequences"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "pair = {\"A\": \"T\", \"T\": \"A\", \"G\": \"C\", \"C\": \"G\"}\nprimer = \"ATGCC\"\nprint(\"\".join(pair[b] for b in reversed(primer)))",
+  "choices": [
+   "`TACGG`",
+   "`GGCAT`",
+   "`CCGTA`",
+   "`GGCATT`"
+  ],
+  "answer": 1,
+  "explain": "Reverse first (`CCGTA`), then complement each base (`GGCAT`). Complement alone gives `TACGG`, reverse alone gives `CCGTA`. Check a short example by hand whenever you write a reverse-complement function.",
+  "verify": {
+   "output": "GGCAT"
+  }
+ },
+ {
+  "id": "q_ch04_break",
+  "tags": [
+   "04_decisions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "seq = \"ATGAAATAGCCCTGA\"\nfor i in range(0, len(seq), 3):\n    codon = seq[i:i+3]\n    if codon in (\"TAA\", \"TAG\", \"TGA\"):\n        print(\"stop at\", i)\n        break",
+  "choices": [
+   "`stop at 12`",
+   "`stop at 6`",
+   "`stop at 6` and `stop at 12`",
+   "`stop at 7`"
+  ],
+  "answer": 1,
+  "explain": "The loop reads codons ATG, AAA, TAG... and `break` leaves the loop at the first stop codon, position 6. Without `break` it would also report the later TGA at 12.",
+  "verify": {
+   "output": "stop at 6"
+  }
+ },
+ {
+  "id": "q_ch05_iterate_keys",
+  "tags": [
+   "05_dictionaries"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "expr = {\"LMNA\": 1046.4, \"IL6\": 52.3}\nfor x in expr:\n    print(x)",
+  "choices": [
+   "`('LMNA', 1046.4)` and `('IL6', 52.3)`",
+   "`KeyError`",
+   "`LMNA` and `IL6`",
+   "`1046.4` and `52.3`"
+  ],
+  "answer": 2,
+  "explain": "Looping over a dictionary gives its **keys**. Use `expr.values()` for the numbers or `expr.items()` for gene, value pairs: `for gene, value in expr.items():`.",
+  "verify": {
+   "output": "LMNA\nIL6"
+  }
+ },
+ {
+  "id": "q_ch05_sort_value",
+  "tags": [
+   "05_dictionaries"
+  ],
+  "kind": "predict",
+  "prompt": "Which gene does this print?",
+  "code": "expr = {\"LMNA\": 1046.4, \"IL6\": 52.3, \"CDKN1A\": 350.1}\ntop = sorted(expr, key=expr.get, reverse=True)\nprint(top[0])",
+  "choices": [
+   "`IL6`",
+   "`CDKN1A`",
+   "`1046.4`",
+   "`LMNA`"
+  ],
+  "answer": 3,
+  "explain": "`key=expr.get` sorts the genes by their values, and `reverse=True` puts the highest first. Without `key`, `sorted(expr)` would sort the gene names alphabetically.",
+  "verify": {
+   "output": "LMNA"
+  }
+ },
+ {
+  "id": "q_ch05_genetic_code",
+  "tags": [
+   "05_dictionaries",
+   "KeyError"
+  ],
+  "kind": "fix",
+  "prompt": "`code` maps upper-case codons to amino acids. `code[\"atg\"]` raises `KeyError`. Which fix handles reads in any case?",
+  "code": "code = {\"ATG\": \"M\", \"GCC\": \"A\", \"TAA\": \"*\"}\ncodon = \"atg\"\nprint(code[codon])",
+  "choices": [
+   "`print(code[codon.upper()])`",
+   "`print(code[\"codon\"])`",
+   "`print(code.get(codon))`",
+   "`print(code[codon.lower()])`"
+  ],
+  "answer": 0,
+  "explain": "The keys are upper case, so turn the codon upper case before the lookup. `code.get(codon)` avoids the crash but quietly gives `None`. Tidy input to one convention as early as possible."
+ },
+ {
+  "id": "q_ch06_multi_return",
+  "tags": [
+   "06_functions"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "def mean_range(values):\n    return sum(values) / len(values), max(values) - min(values)\n\nmean, spread = mean_range([18.0, 18.4, 17.8])\nprint(round(mean, 2), round(spread, 2))",
+  "choices": [
+   "`TypeError`",
+   "`18.07 0.6`",
+   "`(18.07, 0.6)`",
+   "`18.07`"
+  ],
+  "answer": 1,
+  "explain": "Returning two values separated by a comma gives a tuple, and `mean, spread = ...` unpacks it into two names. That is the usual way to hand back several results from one function.",
+  "verify": {
+   "output": "18.07 0.6"
+  }
+ },
+ {
+  "id": "q_ch07_fasta_dict",
+  "tags": [
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "seqs = {}\nfor line in open(\"sequences.fasta\"):\n    line = line.strip()\n    if line.startswith(\">\"):\n        name = line[1:].split()[0]\n        seqs[name] = \"\"\n    else:\n        seqs[name] += line\nprint(list(seqs)[:2])",
+  "choices": [
+   "`['lmnA_frag Lamin A fragment (synthetic)', 'gfp_like GFP-like reporter (synthetic)']`",
+   "`KeyError`",
+   "`['lmnA_frag', 'gfp_like']`",
+   "`['>lmnA_frag', '>gfp_like']`"
+  ],
+  "answer": 2,
+  "explain": "`line[1:]` drops the `>`, and `.split()[0]` keeps only the first word of the header, the ID. Sequence lines are then glued onto the current record, which is how multi-line FASTA becomes one string per gene.",
+  "verify": {
+   "output": "['lmnA_frag', 'gfp_like']"
+  }
+ },
+ {
+  "id": "q_ch07_pathlib",
+  "tags": [
+   "07_files"
+  ],
+  "kind": "predict",
+  "prompt": "The workspace has an `experiments` folder. What does this print?",
+  "code": "from pathlib import Path\nfor p in sorted(Path(\"experiments\").glob(\"*.csv\")):\n    print(p.name)",
+  "choices": [
+   "`experiments/run1.csv` etc.",
+   "`[]`",
+   "`FileNotFoundError`",
+   "`run1.csv`, `run2.csv` and `run3.csv` on three lines"
+  ],
+  "answer": 3,
+  "explain": "`glob(\"*.csv\")` finds every CSV file in the folder, and `.name` is just the file name without the folder. Wrap it in `sorted()` because the file system does not promise any order.",
+  "verify": {
+   "output": "run1.csv\nrun2.csv\nrun3.csv"
+  }
+ },
+ {
+  "id": "q_ch08_traceback",
+  "tags": [
+   "08_errors"
+  ],
+  "kind": "concept",
+  "prompt": "A traceback is twelve lines long. Where should you look first?",
+  "code": "",
+  "choices": [
+   "The last line (the error type and message), then the line number just above it in your own code",
+   "The first line",
+   "The middle lines, inside Python's own files",
+   "Nowhere: re-run the code until it works"
+  ],
+  "answer": 0,
+  "explain": "The last line names what went wrong, e.g. `KeyError: 'lmna'`, and the lines above it show where, with the most recent call last. The habit: read tracebacks from the bottom up and find the deepest line that is in your own file."
+ },
+ {
+  "id": "q_ch09_math",
+  "tags": [
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "import math\nprint(math.log2(8))",
+  "choices": [
+   "`2.079`",
+   "`3.0`",
+   "`3`",
+   "`0.903`"
+  ],
+  "answer": 1,
+  "explain": "`math.log2` answers *2 to what power gives 8?*, which is 3, and it always returns a float. log2 is the natural scale for fold changes and doublings; `math.log` alone is the natural log.",
+  "verify": {
+   "output": "3.0"
+  }
+ },
+ {
+  "id": "q_ch09_module_typo",
+  "tags": [
+   "ModuleNotFoundError",
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "What happens?",
+  "code": "import statistic\nprint(statistic.mean([18.1, 17.9]))",
+  "choices": [
+   "`NameError`",
+   "`AttributeError`",
+   "It prints `18.0`",
+   "`ModuleNotFoundError`"
+  ],
+  "answer": 3,
+  "explain": "The module is called `statistics`, with an *s*, so Python cannot find `statistic`. When an import fails, check the spelling first, then whether the package is installed.",
+  "verify": {
+   "error": "ModuleNotFoundError"
+  }
+ },
+ {
+  "id": "q_ch09_enumerate",
+  "tags": [
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "for n, gene in enumerate([\"LMNA\", \"IL6\"], start=1):\n    print(n, gene)",
+  "choices": [
+   "`0 LMNA` and `1 IL6`",
+   "`LMNA 1` and `IL6 2`",
+   "`(1, 'LMNA')` and `(2, 'IL6')`",
+   "`1 LMNA` and `2 IL6`"
+  ],
+  "answer": 3,
+  "explain": "`enumerate` hands out a counter alongside each item, and `start=1` makes it count like people do. It is the tidy alternative to `for i in range(len(genes)):`.",
+  "verify": {
+   "output": "1 LMNA\n2 IL6"
+  }
+ },
+ {
+  "id": "q_ch09_json",
+  "tags": [
+   "09_stdlib"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "import json\nresults = {\"LMNA\": 0.25, \"IL6\": 4.1}\ntext = json.dumps(results)\nprint(json.loads(text)[\"IL6\"])",
+  "choices": [
+   "`4.1`",
+   "`\"4.1\"`",
+   "`{\"IL6\": 4.1}`",
+   "`KeyError`"
+  ],
+  "answer": 0,
+  "explain": "`json.dumps` turns the dictionary into text and `json.loads` turns it back, numbers included. That round trip is why JSON is a good way to save results you will reload later.",
+  "verify": {
+   "output": "4.1"
+  }
+ },
+ {
+  "id": "q_ch10_shape",
+  "tags": [
+   "10_data_analysis"
+  ],
+  "kind": "predict",
+  "prompt": "`qpcr.csv` has 90 data rows and 5 columns. What does this print?",
+  "code": "import pandas as pd\ndf = pd.read_csv(\"qpcr.csv\")\nprint(df.shape)",
+  "choices": [
+   "`450`",
+   "`(90, 5)`",
+   "`(5, 90)`",
+   "`(91, 5)`"
+  ],
+  "answer": 1,
+  "explain": "`.shape` is (rows, columns), and the header line becomes column names, not a row. Printing `df.shape` and `df.head()` right after loading is the quickest check that a file was read correctly.",
+  "verify": {
+   "output": "(90, 5)"
+  }
+ },
+ {
+  "id": "q_ch10_groupby",
+  "tags": [
+   "10_data_analysis"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "import pandas as pd\ndf = pd.read_csv(\"qpcr.csv\")\nmeans = df.groupby([\"condition\", \"gene\"])[\"ct\"].mean()\nprint(len(means))",
+  "choices": [
+   "`2`",
+   "`5`",
+   "`10`",
+   "`90`"
+  ],
+  "answer": 2,
+  "explain": "Grouping by two columns makes one group per combination: 2 conditions times 5 genes is 10 mean Ct values. Group, pick a column, then summarise is the core pandas pattern for replicates.",
+  "verify": {
+   "output": "10"
+  }
+ },
+ {
+  "id": "q_ch10_filter",
+  "tags": [
+   "10_data_analysis"
+  ],
+  "kind": "concept",
+  "prompt": "Which line keeps genes with `p_value < 0.05` that changed at least 2-fold **up or down**?",
+  "code": "import pandas as pd\ndf = pd.read_csv(\"expression.csv\")",
+  "choices": [
+   "`df[(df[\"p_value\"] < 0.05) & (df[\"log2_fold_change\"] > 1)]`",
+   "`df[(df[\"p_value\"] < 0.05) & (df[\"log2_fold_change\"].abs() > 2)]`",
+   "`df[df[\"p_value\"] < 0.05 & df[\"log2_fold_change\"].abs() > 1]`",
+   "`df[(df[\"p_value\"] < 0.05) & (df[\"log2_fold_change\"].abs() > 1)]`"
+  ],
+  "answer": 3,
+  "explain": "A 2-fold change is a log2 fold change of 1, and `.abs()` counts down-regulated genes too. Each condition needs its own brackets because `&` binds more tightly than `<`."
+ },
+ {
+  "id": "q_ch11_table4",
+  "tags": [
+   "11_biopython"
+  ],
+  "kind": "predict",
+  "prompt": "Mycoplasma reads TGA as tryptophan. What does this print?",
+  "code": "from Bio.Seq import Seq\ngene = Seq(\"ATGTGATAA\")\nprint(gene.translate(table=4))",
+  "choices": [
+   "`M**`",
+   "`MW*`",
+   "`MWW`",
+   "`M*`"
+  ],
+  "answer": 1,
+  "explain": "Genetic code 4 (Mycoplasma/Spiroplasma) turns TGA into W, while TAA is still a stop. The standard table would give `M**` and stop the protein early. The habit: know your organism's genetic code and pass `table=` explicitly.",
+  "verify": {
+   "output": "MW*"
+  }
+ },
+ {
+  "id": "q_ch11_parse_count",
+  "tags": [
+   "11_biopython"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "from Bio import SeqIO\nrecords = list(SeqIO.parse(\"sequences.fasta\", \"fasta\"))\nprint(len(records), records[0].id)",
+  "choices": [
+   "`54 lmnA_frag`",
+   "`5 lmnA_frag`",
+   "`1 lmnA_frag`",
+   "`5 >lmnA_frag`"
+  ],
+  "answer": 1,
+  "explain": "`SeqIO.parse` yields one record per `>` header, and `.id` is the first word of the header without the `>`. The full header line is in `.description`.",
+  "verify": {
+   "output": "5 lmnA_frag"
+  }
+ },
+ {
+  "id": "q_ch11_to_stop",
+  "tags": [
+   "11_biopython"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "from Bio.Seq import Seq\ndna = Seq(\"ATGGCCTAAGGC\")\nprint(dna.translate(to_stop=True))",
+  "choices": [
+   "`MA*`",
+   "`MAG`",
+   "`MA`",
+   "`MA*G`"
+  ],
+  "answer": 2,
+  "explain": "`to_stop=True` stops at the first stop codon and leaves out the `*`. Without it you get `MA*G`: translation carries on past the stop, which is rarely what you want for a protein.",
+  "verify": {
+   "output": "MA"
+  }
+ },
+ {
+  "id": "q_ch12_argparse",
+  "tags": [
+   "12_building_tools"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "import argparse\np = argparse.ArgumentParser()\np.add_argument(\"stock\", type=float)\np.add_argument(\"--final\", type=float, default=1.0)\nargs = p.parse_args([\"100\"])\nprint(args.stock / args.final)",
+  "choices": [
+   "`TypeError`",
+   "`100`",
+   "An error that `--final` is missing",
+   "`100.0`"
+  ],
+  "answer": 3,
+  "explain": "`type=float` converts the command-line text to a number, and the optional `--final` falls back to its default, 1.0. Options with `--` are optional; positional arguments like `stock` are required.",
+  "verify": {
+   "output": "100.0"
+  }
+ },
+ {
+  "id": "q_ch12_main_guard",
+  "tags": [
+   "12_building_tools"
+  ],
+  "kind": "concept",
+  "prompt": "Why do tools end with `if __name__ == \"__main__\": main()`?",
+  "code": "",
+  "choices": [
+   "So `main()` runs when the file is run as a program, but not when another script imports its functions",
+   "Python requires it in every file",
+   "It makes the program run faster",
+   "It stops errors from showing"
+  ],
+  "answer": 0,
+  "explain": "When you `import labmath`, `__name__` is `\"labmath\"`, so the guard skips `main()`; when you run the file directly it is `\"__main__\"`. That lets one file be both a tool and a reusable module."
+ },
+ {
+  "id": "q_ch12_repr",
+  "tags": [
+   "12_building_tools"
+  ],
+  "kind": "predict",
+  "prompt": "What does this print?",
+  "code": "class Primer:\n    def __init__(self, name, seq):\n        self.name = name\n        self.seq = seq.upper()\n    def __repr__(self):\n        return f\"Primer({self.name}, {len(self.seq)} nt)\"\n\nprint(Primer(\"LMNA_F\", \"gctgagtacaacctgcgctc\"))",
+  "choices": [
+   "`LMNA_F`",
+   "`Primer(LMNA_F, 20 nt)`",
+   "`<__main__.Primer object at 0x...>`",
+   "`Primer(LMNA_F, gctgagtacaacctgcgctc)`"
+  ],
+  "answer": 1,
+  "explain": "`print` uses `__repr__` (when there is no `__str__`) to show an object, so you see the friendly summary. Without `__repr__` you would get the unhelpful default with a memory address.",
+  "verify": {
+   "output": "Primer(LMNA_F, 20 nt)"
+  }
+ },
+ {
+  "id": "q_proj_circular_digest",
+  "tags": [
+   "13_projects"
+  ],
+  "kind": "concept",
+  "prompt": "A **circular** plasmid is cut at 3 sites by one enzyme. How many fragments do you get?",
+  "code": "",
+  "choices": [
+   "2",
+   "6",
+   "3",
+   "4"
+  ],
+  "answer": 2,
+  "explain": "On a circle every fragment runs from one cut to the next, so n cuts give n fragments. A linear molecule would give n + 1. In code, remember the last fragment wraps around: from the last cut, past the end, to the first cut."
+ },
+ {
+  "id": "q_proj_phred",
+  "tags": [
+   "13_projects"
+  ],
+  "kind": "predict",
+  "prompt": "In a FASTQ quality line, what score does the character `I` encode (Phred+33)?",
+  "code": "print(ord(\"I\") - 33)",
+  "choices": [
+   "`73`",
+   "`9`",
+   "`33`",
+   "`40`"
+  ],
+  "answer": 3,
+  "explain": "`ord` gives the character code (73 for `I`), and subtracting 33 gives the Phred quality: 40, an error rate of 1 in 10,000. Quality filters average these numbers per read.",
+  "verify": {
+   "output": "40"
+  }
+ }
+]

@@ -38,6 +38,7 @@ function show(page, push = true) {
     if (location.hash !== h) history.pushState(null, "", h);
   }
   if (page === "playground") { pg.refresh(); loadFiles(); }
+  if (page === "review") loadReview();
   if (page === "lesson" && ed) setTimeout(() => ed.refresh(), 0);
   window.scrollTo({ top: 0 });
 }
@@ -48,7 +49,7 @@ window.addEventListener("popstate", route);
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("lesson/")) { const id = h.slice(7); if (S.flat.find((l) => l.id === id)) return openLesson(id, false); }
-  if (["learn", "projects", "playground", "cheats"].includes(h)) return show(h, false);
+  if (["learn", "projects", "review", "playground", "cheats"].includes(h)) return show(h, false);
   show("learn", false);
 }
 
@@ -197,6 +198,7 @@ function openLesson(id, push = true) {
   $("#solution").classList.remove("on"); $("#solution").innerHTML = "";
   $("#solBtn").textContent = "Show solution";
   $("#edName").textContent = l.id + ".py";
+  $("#nbBtn").href = "/api/export/notebook?lesson=" + encodeURIComponent(l.id);
   const code = S.progress.code[id] != null ? S.progress.code[id] : (l.starter || "");
   ed.setValue(code); ed.clearHistory(); clearErr("lesson", ed);
   setDirty(false);
@@ -297,6 +299,7 @@ async function runLesson(mode) {
     showResult("lesson", { ok: false, output: "", error: { type: "Error", message: e.message } }, mode);
   }
   btn.classList.remove("busy"); $("#runBtn").disabled = $("#checkBtn").disabled = false;
+  refreshReviewBadge();
 }
 $("#runBtn").onclick = () => runLesson("run");
 $("#checkBtn").onclick = () => runLesson("check");
@@ -399,7 +402,7 @@ async function runPg() {
   const b = $("#pgRun"); b.classList.add("busy"); clearErr("pg", pg.cm);
   try {
     const r = await api("/api/run", { code: pg.cm.getValue(), stdin: $("#pgStdin").value, mode: "playground" });
-    S.last.pg = r; showResult("pg", r);
+    S.last.pg = r; showResult("pg", r); if (!r.ok) refreshReviewBadge();
     loadFiles();
   } catch (e) { showResult("pg", { ok: false, error: { type: "Error", message: e.message } }); }
   b.classList.remove("busy");
@@ -512,6 +515,99 @@ $("#drInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.s
 $$("#drQuick button").forEach((b) => (b.onclick = () => tutorStatus(false).then((ok) => ok && ask(b.dataset.q))));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#drClose").click(); });
 
+/* ---------------- notebook export: save the editor first so the notebook has the latest code */
+$("#nbBtn").addEventListener("click", async (e) => {
+  e.preventDefault();
+  if (!S.lesson) return;
+  clearTimeout(saveT);
+  try { await api("/api/progress", { code: { [S.lesson.id]: ed.getValue() } }); setDirty(false); } catch (er) {}
+  location.href = $("#nbBtn").href;
+  toast("Notebook downloaded — open it in JupyterLab or VS Code");
+});
+$("#exportAll").addEventListener("click", (e) => {
+  if (!Object.keys(S.progress.done || {}).length) { e.preventDefault(); toast("Check a lesson first — the export holds your solved lessons"); }
+});
+
+/* ---------------- spaced review */
+const R = { qs: [], i: 0, right: 0, data: null };
+const ERR_LABEL = { CheckFailed: "logic slip (check failed)", Timeout: "endless loop" };
+const isErrTag = (t) => t.endsWith("Error") || t === "Timeout" || t === "CheckFailed";
+async function refreshReviewBadge() {
+  try {
+    const d = await api("/api/review");
+    const b = $("#reviewBadge");
+    const n = d.questions.length;   // one session's worth, not the whole backlog
+    b.textContent = n;
+    b.classList.toggle("on", n > 0);
+    return d;
+  } catch (e) { return null; }
+}
+async function loadReview() {
+  $("#quiz").innerHTML = '<p class="muted">Picking your questions…</p>';
+  const d = await refreshReviewBadge();
+  if (!d) { $("#quiz").innerHTML = '<p class="muted">Could not load the review.</p>'; return; }
+  R.data = d; R.qs = d.questions; R.i = 0; R.right = 0;
+  renderReviewSide(d);
+  renderQuestion();
+}
+function renderReviewSide(d) {
+  const errs = d.top_errors.map(([k, v]) => `<span class="chip">${esc(ERR_LABEL[k] || k)} × ${v}</span>`).join("");
+  const chs = d.top_chapters.map(([k, v]) => `<span class="chip">${esc(k)} × ${v}</span>`).join("");
+  const waits = ["new", "1 day", "2 days", "5 days", "12 days", "30 days"];
+  $("#reviewSide").innerHTML = `<h3>Your recent mistakes</h3>
+    ${errs || chs ? `<div class="chips">${errs}${chs}</div>` : '<p class="muted small">None recorded yet. Errors and failed checks from lessons and the Playground are noted here automatically.</p>'}
+    <h3>Memory boxes</h3>
+    <div class="boxes">${[1, 2, 3, 4, 5].map((b) => `<div title="Comes back after ${waits[b]}"><b>${d.boxes[b] || 0}</b><span>box ${b}</span></div>`).join("")}</div>
+    <p class="muted small">A right answer moves a question up a box and it returns later (1, 2, 5, 12, then 30 days). A wrong answer sends it back to box 1.</p>
+    <p class="muted small">${d.bank} questions in the bank · ${d.due} due now${d.next_due ? " · next review " + d.next_due : ""}</p>`;
+}
+function inlineMd(t) {
+  const h = MD.render(t);
+  return h.startsWith("<p>") && h.endsWith("</p>") && h.indexOf("<p>", 1) < 0 ? h.slice(3, -4) : h;
+}
+function renderQuestion() {
+  const box = $("#quiz");
+  const d = R.data || {};
+  if (!R.qs.length) {
+    box.innerHTML = `<div class="q-done"><div class="big">${d.studied ? "✓" : "🧪"}</div><h2>${d.studied ? "All caught up" : "Nothing to review yet"}</h2>
+      <p class="muted">${d.studied ? (d.next_due ? "Your next review is due on " + d.next_due + "." : "Finish more lessons, or make a few mistakes — they turn into questions here.") : "Questions appear here once you've finished a lesson or made a mistake in one."}</p>
+      <button class="btn primary" id="qGo">${d.studied ? "Back to the course" : "Start learning"}</button></div>`;
+    $("#qGo").onclick = () => { const n = nextLesson(); if (n && !d.studied) openLesson(n.id); else show("learn"); };
+    return;
+  }
+  if (R.i >= R.qs.length) {
+    box.innerHTML = `<div class="q-done"><div class="big">${R.right === R.qs.length ? "🎉" : "👍"}</div><h2>${R.right} of ${R.qs.length} right</h2>
+      <p class="muted">Missed questions come back tomorrow; the rest later. Short and often beats long and rare.</p>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="qMore">Check for more</button><button class="btn" id="qBack">Back to the course</button></div></div>`;
+    $("#qMore").onclick = loadReview;
+    $("#qBack").onclick = () => show("learn");
+    return;
+  }
+  const q = R.qs[R.i];
+  const tag = q.tags.find(isErrTag);
+  const why = q.reason === "mistake" ? `<span class="why mistake">From your mistakes${tag ? ": " + esc(ERR_LABEL[tag] || tag) : ""}</span>`
+    : q.reason === "review" ? `<span class="why">Due for review · box ${q.box}</span>` : '<span class="why">Practice</span>';
+  box.innerHTML = `<div class="q-progress"><i style="width:${100 * R.i / R.qs.length}%"></i></div>
+    <div class="q-meta">Question ${R.i + 1} of ${R.qs.length} ${why}</div>
+    <div class="q-prompt md">${inlineMd(q.prompt)}</div>
+    ${q.code ? `<div class="codeblock"><pre class="cm-s-default">${MD.highlight(q.code)}</pre></div>` : ""}
+    <div class="choices">${q.choices.map((c, i) => `<button class="choice md" data-i="${i}">${inlineMd(c)}</button>`).join("")}</div>
+    <div class="q-explain md" id="qExplain"></div>
+    <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn primary" id="qNext" style="display:none">${R.i + 1 < R.qs.length ? "Next question →" : "Finish"}</button></div>`;
+  $$("#quiz .choice").forEach((b) => (b.onclick = () => {
+    const pick = +b.dataset.i, ok = pick === q.answer;
+    $$("#quiz .choice").forEach((x) => { x.disabled = true; if (+x.dataset.i === q.answer) x.classList.add("right"); });
+    if (ok) R.right++; else b.classList.add("wrong");
+    const ex = $("#qExplain");
+    ex.className = "q-explain md on " + (ok ? "right" : "wrong");
+    ex.innerHTML = `<p><b>${ok ? "Right." : "Not quite."}</b></p>` + MD.render(q.explain);
+    $("#qNext").style.display = "";
+    $("#qNext").focus();
+    api("/api/review/answer", { id: q.id, correct: ok }).then(() => refreshReviewBadge()).then((d) => d && renderReviewSide(d)).catch(() => {});
+  }));
+  $("#qNext").onclick = () => { R.i++; renderQuestion(); };
+}
+
 /* ---------------- start */
 async function init() {
   ed = makeEditor($("#editor"), {
@@ -542,6 +638,7 @@ async function init() {
     pg.cm.setValue(prog.playground || "# Your own space to experiment.\n# Example files (sequences.fasta, qpcr.csv, …) are listed on the right.\n\nprint(\"Hello from the Playground!\")\n");
     renderMap();
     heroTerm();
+    refreshReviewBadge();
     route();
   } catch (e) {
     $("#chapters").innerHTML = `<div class="card"><b>Could not load the course.</b><p class="muted">${esc(e.message)}</p></div>`;

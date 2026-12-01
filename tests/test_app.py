@@ -128,6 +128,49 @@ class Server(unittest.TestCase):
         self.assertTrue(r["check"]["passed"])
         self.assertIn(l["id"], self.get("/api/progress")["done"])
 
+    def raw(self, path):
+        with urllib.request.urlopen(f"http://localhost:{self.port}{path}", timeout=30) as r:
+            return r.headers, r.read()
+
+    def test_notebook_export(self):
+        import io
+        import zipfile
+        l = lessons.course()[0]["lessons"][1]
+        self.post("/api/run", {"code": l["solution"], "lesson": l["id"], "mode": "check"})
+        h, body = self.raw(f"/api/export/notebook?lesson={l['id']}")
+        self.assertIn("attachment", h["Content-Disposition"])
+        nb = json.loads(body)
+        self.assertEqual(nb["nbformat"], 4)
+        code = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+        self.assertIn(l["solution"].strip(), code)
+        h, body = self.raw("/api/export/notebooks")
+        z = zipfile.ZipFile(io.BytesIO(body))
+        names = z.namelist()
+        self.assertTrue(any(n.endswith(".ipynb") for n in names))
+        self.assertIn("Python Lab notebooks/sequences.fasta", names)
+        for n in names:
+            if n.endswith(".ipynb"):
+                json.loads(z.read(n))
+
+    def test_mistakes_feed_review(self):
+        from pythonlab import review
+        l = lessons.course()[0]["lessons"][3]
+        self.post("/api/run", {"code": "print(undefined_name)", "lesson": l["id"], "mode": "run"})
+        self.post("/api/run", {"code": "print(1)", "lesson": l["id"], "mode": "check"})
+        d = self.get("/api/review")
+        tags = dict(d["top_errors"])
+        self.assertEqual(tags.get("NameError"), 1)
+        self.assertEqual(tags.get("CheckFailed"), 1)
+        if not review.bank():
+            self.skipTest("no question bank yet")
+        self.assertTrue(d["questions"])
+        q = d["questions"][0]
+        self.assertEqual(q["reason"], "mistake")
+        st = self.post("/api/review/answer", {"id": q["id"], "correct": True})
+        self.assertEqual(st["box"], 1 + 0)
+        again = self.get("/api/review")
+        self.assertNotIn(q["id"], [x["id"] for x in again["questions"]])
+
     def test_foreign_origin_refused(self):
         req = urllib.request.Request(f"http://localhost:{self.port}/api/run", b'{"code":"print(1)"}',
                                      {"Content-Type": "application/json", "Origin": "https://evil.example"})
